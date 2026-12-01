@@ -297,7 +297,7 @@ function searchBox() {
 }
 
 function footer() {
-  return `<footer class="footer is-night" id="contact">
+  return `<footer class="footer is-night" data-room="night" id="contact">
     <div class="wrap footer__top">
       <div class="footer__brand">
         <img src="${img('bonbila-logo-negative.png')}" alt="Bonbila Auto" width="149" height="44" loading="lazy">
@@ -722,7 +722,7 @@ function homeParts() {
     <div class="makers" aria-label="${t('makersTitle')}">${['BOSCH', 'OSRAM', 'PHILIPS', 'VALEO', 'HELLA', 'DENSO', 'SWF', 'TRICO', 'NEOLUX'].map(x => `<span>${x}</span>`).join('')}</div>
   </div></section>`,
   guides: `
-  <section class="section section--tight" id="guides" aria-labelledby="guides-h"><div class="wrap">
+  <section class="section section--tight" data-room="day" id="guides" aria-labelledby="guides-h"><div class="wrap">
     <div class="shead"><div><h2 id="guides-h">${t('guidesTitle')}</h2><p>${t('guidesLead')}</p></div><a class="arrowlink" href="#guides">${t('guidesAll')}</a></div>
     <div class="guides">${[['g1', 'bec-halogen-h7-v1'], ['g2', 'stergatoare-auto-v1'], ['g3', 'bec-led-h7-v1']].map(([k, im]) => `<a class="guide" href="#guides"><span class="guide__img"><img src="${img('cat/' + im + '.webp')}" alt="" loading="lazy" width="720" height="480"></span><div><h3>${t(k)}</h3><small>${t(k + 'm')}</small></div></a>`).join('')}</div>
     <p class="proto">${icon('info')}<span>${t('protoNote')}</span></p>
@@ -885,7 +885,7 @@ function pageHomeV2() {
   const brandWall = D.popular.slice(0, 16);
 
   return `
-  <section class="nhero" aria-labelledby="hero-h">
+  <section class="nhero" data-room="night" aria-labelledby="hero-h">
     <div class="wrap nhero__top is-night">
       <div class="nhero__in">
         <h1 class="nhero__h" id="hero-h">${t('v2Title')}</h1>
@@ -896,7 +896,7 @@ function pageHomeV2() {
     <div class="wrap"><div class="ndash">${finderHome({ big: true })}</div></div>
   </section>
 
-  <section class="nsec nsec--sun" id="parasolar" aria-labelledby="sun-h"><div class="wrap"><div class="nsun" data-sun>
+  <section class="nsec nsec--sun" data-room="day" id="parasolar" aria-labelledby="sun-h"><div class="wrap"><div class="nsun" data-sun>
     <div class="nsun__copy">
       <p class="nsun__tags"><span class="nsun__new">${t('v2SunNew')}</span><span class="nsun__by">${t('v2SunBy')}</span></p>
       <h2 id="sun-h">${t('v2SunTitle')}</h2>
@@ -913,7 +913,7 @@ function pageHomeV2() {
     </figure>
   </div></div></section>
 
-  <section class="nsec nsec--req" id="request" aria-labelledby="req-h"><div class="wrap"><div class="nreq">
+  <section class="nsec nsec--req" data-room="day" id="request" aria-labelledby="req-h"><div class="wrap"><div class="nreq">
     <span class="nreq__obj" aria-hidden="true"><img src="${img('cat/disc-frana-etrier-v1.webp')}" alt="" width="720" height="720" loading="lazy"></span>
     <div class="nreq__copy"><p class="npill">${icon('search', 'ico--sm')}${t('catParts')}</p><h2 id="req-h">${t('reqTitle')}</h2><p>${t('reqLead')}</p>
       <ol class="nreq__steps">${[1, 2, 3].map(i => `<li><span aria-hidden="true">0${i}</span>${t('v2Rq' + i)}</li>`).join('')}</ol></div>
@@ -925,7 +925,7 @@ function pageHomeV2() {
     </form>
   </div></div></section>
 
-  <section class="nsec" aria-labelledby="cats-h"><div class="wrap">
+  <section class="nsec" data-room="day" aria-labelledby="cats-h"><div class="wrap">
     <div class="nhead"><h2 id="cats-h">${t('v2BentoTitle')}</h2><p>${t('catsLead')}</p></div>
     <div class="bento">${cats.map(([k, h, d, im, href, n, chips]) => `<a class="bcard bcard--${k}" href="${href}">
       <span class="bcard__t"><h3>${t(h)}</h3><small>${t(d)}</small></span>
@@ -934,12 +934,12 @@ function pageHomeV2() {
       <span class="bcard__foot"><span class="bcard__btn">${t('seeProducts')}${icon('right', 'ico--sm')}</span><small>${nprod(n)}</small></span></a>`).join('')}</div>
   </div></section>
 
-  <section class="nsec nsec--pop" aria-labelledby="pop-h"><div class="wrap">
+  <section class="nsec nsec--pop" data-room="day" aria-labelledby="pop-h"><div class="wrap">
     <div class="nhead nhead--row"><div><h2 id="pop-h">${t('popTitle')}</h2></div><a class="btn btn--glass" href="magazin.html">${t('popAll')}${icon('right', 'ico--sm')}</a></div>
     <div class="rail">${popular.map(p => card(p, { car: garage })).join('')}</div>
   </div></section>
 
-  <section class="nsec nsec--dark beam is-night" aria-labelledby="light-h" data-beam style="--kc:${kColor(k0)}"><div class="wrap">
+  <section class="nsec nsec--dark beam is-night" data-room="night" aria-labelledby="light-h" data-beam style="--kc:${kColor(k0)}"><div class="wrap">
     <div class="nhead"><h2 id="light-h">${t('v2LightTitle')}</h2><p>${t('v2LightLead')}</p></div>
     <div class="kwin">
       <div class="kwin__bar"><span class="kwin__t">${icon('bulb', 'ico--sm')}${t('v2KTitle')}</span>
@@ -963,12 +963,12 @@ function pageHomeV2() {
     </div>
   </div></section>
 
-  <section class="nsec" aria-labelledby="how-h"><div class="wrap nhow">
+  <section class="nsec" data-room="day" aria-labelledby="how-h"><div class="wrap nhow">
     <div class="nhow__list"><h2 id="how-h">${t('howTitle')}</h2>
       <ol>${[1, 2, 3].map(i => `<li><span class="nhow__n" aria-hidden="true">0${i}</span><div><h3>${t('how' + i)}</h3><p>${t('how' + i + 'd')}</p></div></li>`).join('')}</ol></div>
   </div></section>
 
-  <section class="nsec" aria-labelledby="brands-h"><div class="wrap">
+  <section class="nsec" data-room="day" aria-labelledby="brands-h"><div class="wrap">
     <div class="nhead nhead--row"><div><h2 id="brands-h">${t('brandsTitle')}</h2><p>${t('brandsLead')}</p></div>
       <button class="btn btn--glass" type="button" data-allbrands>${t('brandsAll', { n: D.brands.length })}</button></div>
     <div class="brandwall">${brandWall.map(m => `<a href="${link('categorie.html', { vehicle_type: 'wipers', vehicle_make: m })}" aria-label="${esc(m)}">${logo(m)}<span aria-hidden="true">${esc(m === 'Mercedes-Benz' ? 'Mercedes' : m)}</span></a>`).join('')}</div>
@@ -1082,11 +1082,46 @@ function bindSun() {
   const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { play(); io.disconnect(); } }), { threshold: .55 });
   io.observe(qs('.nsun__svg', b));
 }
+/* Room switch, as on the GRIFFNER Concepts pages (chrome.js colorAt): the page takes the colour of the section under the middle
+   of the screen. Around each night/day boundary it blends over 3.5 % of the screen height, so the switch reads as one quick
+   flip of the whole screen while you scroll. Light home only; elsewhere the sections paint themselves. */
+function bindRooms() {
+  const els = qsa('[data-room]');
+  if (H.dataset.theme !== 'light' || els.length < 2) return;
+  const C = { night: [4, 5, 10], day: [243, 244, 248] };
+  let last = '', raf = 0;
+  const paint = () => {
+    raf = 0;
+    const mid = innerHeight / 2, Z = Math.max(16, innerHeight * .035), maxS = H.scrollHeight - innerHeight;
+    let cur = els[0].dataset.room, col = C[cur];
+    for (let i = 1; i < els.length; i++) {
+      const r = els[i].dataset.room; if (r === cur) continue;
+      const top = els[i].getBoundingClientRect().top;
+      /* the switch line is the middle of the screen, lower for a section the page cannot scroll up that far (the footer on a tall screen) */
+      const y = Math.max(mid, top + scrollY - maxS + Z + 24);
+      if (y >= top + Z) { cur = r; col = C[r]; continue; }
+      if (y > top - Z) { let k = (y - (top - Z)) / (2 * Z); k = k * k * (3 - 2 * k); col = C[cur].map((v, n) => v + (C[r][n] - v) * k); }
+      break;
+    }
+    const s = `rgb(${col.map(Math.round).join(',')})`;
+    if (s !== last) { last = s; H.style.backgroundColor = s; }
+    const now = col[1] < 124 ? 'night' : 'day';
+    if (H.dataset.roomNow !== now) H.dataset.roomNow = now;
+  };
+  const ask = () => { if (!raf) raf = requestAnimationFrame(paint); };
+  paint();
+  H.dataset.rooms = '';
+  addEventListener('scroll', ask, { passive: true });
+  addEventListener('resize', ask);
+  addEventListener('load', ask);
+}
+
 function bindHome() {
   bindFinder(qs('[data-finder]'));
   bindBeam();
   bindSun();
   bindHeroDraw();
+  bindRooms();
   const rf = qs('[data-reqform]'); rf && rf.addEventListener('submit', e => { e.preventDefault(); toast(t('reqSent')); rf.reset(); });
   const ab = qs('[data-allbrands]'); ab && ab.addEventListener('click', () => { const f = qs('#finder'); f.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => qs('.combo__btn', f).click(), 350); });
 }

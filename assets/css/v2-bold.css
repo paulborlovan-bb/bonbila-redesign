@@ -570,29 +570,20 @@ h3,h4{font-stretch:100%;font-weight:500;letter-spacing:-.015em}
 [data-theme=light] .ctpart h2{color:#fff}
 [data-theme=light] :is(.summary h2,.srow--total span:first-child){color:var(--ink)}
 
-/* ---------- smooth day/night seams (round 5): the night pieces of the light home (hero, light-simulator band, footer) melt into
-   the page instead of stopping on a hard edge. Each one carries an eased scrim in the page colour, grows by the scrim's height and
-   borrows the neighbour's empty padding with a negative margin, so no text ever sits on the grey middle of a fade ---------- */
-[data-theme=light]{
-  --seam:140px;
-  --day-stops:rgb(243 244 248/0),rgb(243 244 248/.013) 8.1%,rgb(243 244 248/.049) 15.5%,rgb(243 244 248/.104) 22.5%,rgb(243 244 248/.175) 29%,rgb(243 244 248/.259) 35.3%,rgb(243 244 248/.352) 41.2%,rgb(243 244 248/.45) 47.1%,rgb(243 244 248/.55) 52.9%,rgb(243 244 248/.648) 58.8%,rgb(243 244 248/.741) 64.7%,rgb(243 244 248/.825) 71%,rgb(243 244 248/.896) 77.5%,rgb(243 244 248/.951) 84.5%,rgb(243 244 248/.987) 91.9%,rgb(243 244 248/1);
-}
-@media (min-width:900px){[data-theme=light]{--seam:220px}}
-[data-theme=light] :is(.nhero,.nsec--dark,.footer)::after,[data-theme=light] :is(.nsec--dark,.footer)::before{content:"";position:absolute;left:0;right:0;height:var(--seam);z-index:-1;pointer-events:none}
-/* hero: night fades to day below the finder card */
-[data-theme=light] .nhero{padding-bottom:calc(var(--seam) * .68)}
-[data-theme=light] .nhero::after{bottom:0;background:linear-gradient(180deg,var(--day-stops))}
-[data-theme=light] .nhero+.nsec--sun{padding-top:16px}
-/* light simulator: day to night and back */
-[data-theme=light] .nsec--dark{position:relative;isolation:isolate;margin-block:calc(var(--seam) * -.34);padding-block:calc(var(--seam) + 40px)}
-[data-theme=light] .nsec--dark::before{top:0;background:linear-gradient(0deg,var(--day-stops))}
-[data-theme=light] .nsec--dark::after{bottom:0;background:linear-gradient(180deg,var(--day-stops))}
-/* footer: the wordmark sinks into the night */
-[data-theme=light] .nmark{position:relative;z-index:1;margin-bottom:calc(var(--seam) * -.25)}
-@media (min-width:900px){[data-theme=light] .nmark{margin-bottom:calc(var(--seam) * -.45)}}
-[data-theme=light] .footer{position:relative;isolation:isolate;padding-top:calc(var(--seam) - 40px)}
-[data-theme=light] .footer::before{top:0;background:linear-gradient(0deg,var(--day-stops))}
-[data-theme=light] .footer::after{content:none}
+/* ---------- room switch (round 5, like the GRIFFNER Concepts pages): on the light home the night sections (hero, light simulator,
+   footer) carry data-room="night" and the day sections data-room="day". bindRooms() paints the whole page in the colour of the
+   section under the middle of the screen, blending over 3.5 % of the screen height around each boundary, so the screen switches
+   between night and day as a boundary crosses the middle. The sections give up their own background only once the script runs
+   ([data-rooms]); the footer keeps its own, so it stays dark even on a screen too tall for it to reach the middle ---------- */
+[data-rooms] body{background:transparent}
+[data-rooms] .nsec--dark{background:transparent}
+[data-rooms] .nhero{background:none;overflow:visible}
+[data-rooms] .nhero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;transition:opacity .4s ease;
+  background:radial-gradient(48% 55% at 78% 58%,rgba(79,93,255,.17),transparent 70%),radial-gradient(30% 40% at 100% 88%,rgba(255,194,14,.07),transparent 70%)}
+[data-room-now=day] .nhero::before{opacity:0}
+/* text that sits straight on the page fades out while the screen shows the other colour and comes back with the switch */
+[data-rooms] :is([data-room=night] :is(.nhero__top,.nhead),[data-room=day] :is(.nhead,.shead)){transition:opacity .35s ease}
+[data-room-now=day] [data-room=night] :is(.nhero__top,.nhead),[data-room-now=night] [data-room=day] :is(.nhead,.shead){opacity:0}
 
 /* mount pictures (black drawings) sit on the silver studio panel on night pages */
 .mountgrid,.mspec,.mounts{--mpic:var(--studio)}
