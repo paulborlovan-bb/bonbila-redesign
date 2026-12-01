@@ -9,8 +9,8 @@ const ROOT = H.dataset.root || '';
 const PAGE = document.body.dataset.page;
 const V2 = H.dataset.v === '2';            // version 2 (bold, dark): same pages in /v2/, own homepage + v2.css
 const L = I[LANG];
-const FREE_SHIP = 200;           // lei – placeholder, confirm with Bonbila
-const SHIP_COST = 19.99;         // lei – placeholder
+const FREE_SHIP = 500;           // lei – as on redesign.bonbila.ro product pages
+const SHIP_COST = 15;            // lei – courier, as in the orders on redesign.bonbila.ro
 const YEAR_NOW = 2026;
 const t = (k, v = {}) => String(L[k] ?? I.ro[k] ?? k).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? '');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -68,6 +68,7 @@ const P = {
   box: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M12 3v18"/>',
   card: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>', cash: '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',
   bank: '<path d="M3 10 12 4l9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/>', tag: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>',
+  logout: '<path d="M14 4h5v16h-5"/><path d="M10 8l-4 4 4 4M6 12h10"/>',
   doc: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>', sparkle: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
 };
 const icon = (n, cls = '') => `<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${P[n] || ''}</svg>`;
@@ -150,9 +151,9 @@ const NAV = [
   ['navWipers', 'wiper', link('categorie.html', { vehicle_type: 'wipers' }), 'wipers'],
   ['navParts', 'gear', 'index.html#request', 'parts'],
   ['navGuides', 'book', 'index.html#guides', 'guides'],
-  ['navContact', 'phone', '#contact', 'contact'],
+  ['navContact', 'phone', 'contact.html', 'contact'],
 ];
-function currentNav() { if (PAGE === 'category' || PAGE === 'masini') return params.get('vehicle_type') || (params.get('q') ? '' : 'wipers'); if (PAGE === 'product') { const p = byId(params.get('id')); return p ? p.type : ''; } return ''; }
+function currentNav() { if (PAGE === 'contact') return 'contact'; if (PAGE === 'account') return 'account'; if (PAGE === 'category' || PAGE === 'masini') return params.get('vehicle_type') || (params.get('q') ? '' : 'wipers'); if (PAGE === 'product') { const p = byId(params.get('id')); return p ? p.type : ''; } return ''; }
 
 /* floating menu panels (desktop) and the car block they share with the phone menu */
 const carHref = type => link('categorie.html', { vehicle_type: type, vehicle_make: garage.make, vehicle_model: garage.model, vehicle_generation: garage.slug });
@@ -189,12 +190,11 @@ function megaWipers() {
 function header() {
   const cur = currentNav();
   const navBtn = (id, k) => `<li><button class="hnav__i" type="button" aria-expanded="false" aria-controls="mm-${id}" data-mm="${id}" ${cur === id ? 'aria-current="page"' : ''}>${t(k)}${icon('down')}</button></li>`;
-  const plain = V2 && PAGE === 'home'; // v2 homepage: menu items are plain links, no panels; it also has the light/dark switch
-  const navLink = (id, k) => `<li><a class="hnav__i" href="${link('categorie.html', { vehicle_type: id })}">${t(k)}</a></li>`;
-  const themeBtn = cls => plain ? `<button class="${cls}" type="button" aria-pressed="false" data-theme-toggle aria-label="${t('v2Light')}">${icon('sun', 'i-sun')}${icon('moon', 'i-moon')}</button>` : '';
+  const plain = V2; // v2: menu items are plain links, no panels (as on redesign.bonbila.ro)
+  const navLink = (id, k) => `<li><a class="hnav__i" href="${link('categorie.html', { vehicle_type: id })}" ${cur === id ? 'aria-current="page"' : ''}>${t(k)}</a></li>`;
   const popular = [['H7', { vehicle_type: 'bulbs', bulb: 'H7' }], ['AeroTwin', { q: 'AeroTwin' }], ['Dacia Logan', { q: 'Dacia Logan' }], ['VW Golf', { q: 'Golf' }], ['LED', { vehicle_type: 'bulbs', tech: 'LED' }]];
   return `<a class="skip" href="#main">${t('skip')}</a>
-  <div class="topbar"><div class="wrap">
+  <div class="topbar${V2 && PAGE === 'home' ? ' is-night' : ''}"><div class="wrap">
     <ul><li>${icon('truck')}${t('usp1')}</li><li>${icon('ret')}${t('usp2')}</li><li>${icon('headset')}${t('usp3')}</li></ul>
     <div class="topbar__right">${langSwitch()}<a href="tel:+40771147147">${icon('phone', 'ico--sm')}${t('phone')}</a><a href="mailto:${t('email')}">${icon('mail', 'ico--sm')}${t('email')}</a></div>
   </div></div>
@@ -205,18 +205,18 @@ function header() {
         ${plain ? navLink('bulbs', 'navBulbs') + navLink('wipers', 'navWipers') : navBtn('bulbs', 'navBulbs') + navBtn('wipers', 'navWipers')}
         <li><a class="hnav__i" href="index.html#request">${t('navParts')}</a></li>
         <li class="hnav__more"><a class="hnav__i" href="index.html#guides">${t('navGuides')}</a></li>
+        ${V2 ? `<li><a class="hnav__i" href="contact.html" ${cur === 'contact' ? 'aria-current="page"' : ''}>${t('navContact')}</a></li>` : ''}
       </ul></nav>
       <button class="hsearch-btn" type="button" aria-expanded="false" aria-controls="hsearch" data-open-search aria-label="${t('searchLabel')}">${icon('search')}<span class="hs-l" aria-hidden="true">${t('searchPh')}</span><span class="hs-s" aria-hidden="true">${t('searchBtn')}</span></button>
       <div class="hright">
         <span class="hgarage" data-garage>${garageChip()}</span>
-        ${themeBtn('iconbtn themebtn')}
-        <a class="iconbtn hacc" href="#account" aria-label="${t('account')}">${icon('user')}</a>
+        <a class="iconbtn hacc" href="cont.html" aria-label="${t('account')}" ${cur === 'account' ? 'aria-current="page"' : ''}>${icon('user')}</a>
         <a class="iconbtn cartbtn" href="cos.html" data-cartlink><span class="sr-only">${t('cart')}</span>${icon('cart')}<span class="count" data-cartcount>${cartCount()}</span></a>
         <button class="iconbtn menubtn" type="button" aria-label="${t('menu')}" aria-expanded="false" aria-controls="drawer" data-open-drawer>${icon('menu')}</button>
       </div>
       <div class="hsearch" id="hsearch" hidden>
         ${searchBox()}
-        <div class="hsearch__hint"><span>${t('popSearch')}</span>${popular.map(([l, q]) => `<a href="${link('categorie.html', q)}">${l}</a>`).join('')}</div>
+        <div class="hsearch__hint"><span>${t('popSearch')}</span>${popular.map(([l, q]) => `<a href="${link(q.q ? 'magazin.html' : 'categorie.html', q)}">${l}</a>`).join('')}</div>
       </div>
       ${plain ? '' : megaBulbs() + megaWipers()}
     </div>
@@ -233,9 +233,8 @@ function header() {
       <nav class="drawer__nav" aria-label="${t('menu')}">
         <a href="index.html#request">${t('navParts')}${icon('right')}</a>
         <a href="index.html#guides">${t('navGuides')}${icon('right')}</a>
-        <a href="#contact">${t('navContact')}${icon('right')}</a>
-        <a href="#account">${t('account')}${icon('right')}</a>
-        ${plain ? `<button class="drawer__theme" type="button" aria-pressed="false" data-theme-toggle>${t('v2Light')}${icon('sun', 'i-sun')}${icon('moon', 'i-moon')}</button>` : ''}
+        <a href="contact.html">${t('navContact')}${icon('right')}</a>
+        <a href="cont.html">${t('account')}${icon('right')}</a>
       </nav>
       <div class="drawer__foot">
         ${langSwitch()}
@@ -289,7 +288,7 @@ function bindHeader() {
 }
 
 function searchBox() {
-  return `<form class="search" role="search" action="categorie.html" data-search>
+  return `<form class="search" role="search" action="magazin.html" data-search>
     <label class="sr-only" for="q">${t('searchLabel')}</label>
     <div class="search__box">${icon('search')}
       <input id="q" name="q" type="search" placeholder="${t('searchPh')}" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="suggest" aria-autocomplete="list" value="${esc(params.get('q') || '')}">
@@ -313,15 +312,17 @@ function footer() {
         </div>
       </div>
       <div><h3>${t('footInfo')}</h3><ul><li><a href="#">${t('fAbout')}</a></li><li><a href="#">${t('fPrivacy')}</a></li><li><a href="#">${t('fTerms')}</a></li><li><a href="#">${t('fCookies')}</a></li><li><a href="index.html#guides">${t('navGuides')}</a></li></ul></div>
-      <div><h3>${t('footOrders')}</h3><ul><li><a href="#">${t('fShip')}</a></li><li><a href="#">${t('fPay')}</a></li><li><a href="#">${t('fReturn')}</a></li><li><a href="#account">${t('fAccount')}</a></li><li><a href="index.html#request">${t('navParts')}</a></li></ul></div>
+      <div><h3>${t('footOrders')}</h3><ul><li><a href="#">${t('fShip')}</a></li><li><a href="#">${t('fPay')}</a></li><li><a href="cont.html?panel=returns">${t('fReturn')}</a></li><li><a href="cont.html">${t('fAccount')}</a></li><li><a href="index.html#request">${t('navParts')}</a></li><li><a href="contact.html">${t('navContact')}</a></li></ul></div>
       <div><h3>${t('language')}</h3>${langSwitch()}
         <div class="footer__pay" aria-label="${t('fPay')}"><span class="paymark">VISA</span><span class="paymark">Mastercard</span><span class="paymark">Apple Pay</span><span class="paymark">Google Pay</span><span class="paymark">${LANG === 'de' ? 'Nachnahme' : 'Ramburs'}</span></div>
         <div class="footer__legal mt16"><a href="https://anpc.ro/ce-este-sal/" rel="noopener">${t('anpc')}</a><a href="https://ec.europa.eu/consumers/odr" rel="noopener">${t('sol')}</a></div>
       </div>
     </div>
     <div class="wrap footer__bottom"><span>${t('rights')}</span>${verSwitch()}<span>${t('odbl', { a: '<a href="https://github.com/gor3a/vehicle-makes-models" rel="noopener">vehicle-makes-models</a>' })}</span></div>
-  </footer>`;
+  </footer>
+  <a class="wa" href="https://wa.me/40771147147" rel="noopener" aria-label="${t('waAria')}"><span class="wa__t"><small>${t('waAsk')}</small><b>${t('waTalk')}</b></span><span class="wa__b">${WA_ICON}</span></a>`;
 }
+const WA_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12.04 2a9.9 9.9 0 0 0-8.5 15l-1.4 5.1 5.24-1.37A9.93 9.93 0 1 0 12.04 2Zm0 18.15a8.2 8.2 0 0 1-4.2-1.15l-.3-.18-3.1.82.83-3.03-.2-.31a8.24 8.24 0 1 1 6.97 3.85Zm4.52-6.17c-.25-.12-1.47-.72-1.7-.8-.23-.09-.4-.13-.56.12-.17.25-.64.8-.79.97-.14.16-.29.18-.54.06a6.76 6.76 0 0 1-3.38-2.96c-.26-.44.25-.41.73-1.37.08-.16.04-.3-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.41-.56-.42h-.48a.92.92 0 0 0-.67.31 2.8 2.8 0 0 0-.87 2.08 4.87 4.87 0 0 0 1.02 2.58c.13.16 1.76 2.69 4.27 3.77 1.59.69 2.2.75 3 .63.48-.07 1.47-.6 1.68-1.18.2-.58.2-1.08.14-1.18-.06-.11-.22-.17-.47-.29Z"/></svg>';
 
 /* ---------- product details: wiper lengths as dimension lines, bulbs as socket + light colour ---------- */
 const kColor = k => k < 3600 ? '#FFC46B' : k < 4600 ? '#FFE9C4' : k < 5600 ? '#F1F3F8' : '#D3E1FF';
@@ -527,7 +528,7 @@ function bindSearch() {
     }).join('') + '</div>';
     if (prods.length) html += `<div role="group" aria-label="${t('sProducts')}"><h3 aria-hidden="true">${t('sProducts')}</h3>` + prods.map(p => `<a role="option" id="sg${n++}" href="${link('produs.html', { id: p.id })}" aria-selected="false"><span class="s-thumb"><img src="${img(p.imgs[0])}" alt="" width="44" height="44" loading="lazy"></span><span class="s-main"><b>${hl(pname(p), q)}</b><small>${t('code')}: ${esc(p.sku)}</small></span><span class="s-price">${money(p.price)}</span></a>`).join('') + '</div>';
     if (!html) html = `<p class="s-empty">${esc(t('sNone', { q: raw }))}</p>`;
-    html += `<a role="option" id="sg${n++}" class="s-all" href="${link('categorie.html', { q: raw })}" aria-selected="false">${esc(t('sAll', { q: raw }))}</a>`;
+    html += `<a role="option" id="sg${n++}" class="s-all" href="${link('magazin.html', { q: raw })}" aria-selected="false">${esc(t('sAll', { q: raw }))}</a>`;
     box.innerHTML = html; box.hidden = false; inp.setAttribute('aria-expanded', 'true'); active = -1; inp.removeAttribute('aria-activedescendant');
   };
   inp.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(run, 90); });
@@ -799,39 +800,26 @@ const kTech = k => k < 3800 ? 'Halogen' : k < 5000 ? 'Xenon' : 'LED';
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 function pageHomeV2() {
   const P = homeParts();
-  const fc = garage || { make: 'Ford', model: 'Kuga', gen: 'Kuga - II', slug: 'ford--kuga--ii-dm2', from: 2012, to: null };
   const bulbsAll = PRODUCTS.filter(p => p.type === 'bulbs'), wipersAll = PRODUCTS.filter(p => p.type === 'wipers');
-
-  /* ticker cards: one per socket, technology and wiper length, straight from the catalogue */
-  const group = (list, key) => { const m = new Map(); list.forEach(p => { const k = key(p); if (k) { const e = m.get(k) || []; e.push(p); m.set(k, e); } }); return [...m.entries()].sort((a, b) => b[1].length - a[1].length); };
-  const minP = list => Math.min(...list.map(p => p.price));
-  const tick = (ic, name, sub, list, href, i) => `<a class="tick" href="${href}"${i ? ' tabindex="-1"' : ''}><span class="tick__ic">${ic}</span><span class="tick__t"><b>${esc(name)}</b><small>${esc(sub)}</small></span><span class="tick__v"><b>${t('v2From', { p: money(minP(list)) })}</b><small>${nprod(list.length)}</small></span></a>`;
-  const row1 = i => group(bulbsAll, p => p.attrs.bulb).map(([k, l]) => tick(icon('bulb'), k, [...new Set(l.map(p => p.attrs.tech))].join(', '), l, link('categorie.html', { vehicle_type: 'bulbs', bulb: k }), i)).join('')
-    + group(bulbsAll, p => p.attrs.tech).map(([k, l]) => tick(icon('sparkle'), k, t('tabBulbs'), l, link('categorie.html', { vehicle_type: 'bulbs', tech: k }), i)).join('');
-  const row2 = i => group(wipersAll, p => p.attrs.len1).map(([k, l]) => tick(icon('wiper'), k, t('tabWipers'), l, link('categorie.html', { vehicle_type: 'wipers', len1: k }), i)).join('');
-  const marquee = (fn, dir) => `<div class="ticker__row${dir ? ' ticker__row--rev' : ''}"><div class="ticker__track"><div class="ticker__g">${fn(0)}</div><div class="ticker__g" aria-hidden="true">${fn(1)}</div></div></div>`;
-
   const cats = [
-    ['wip', 'catWipers', 'catWipersD', 'stergatoare-auto-v1', link('categorie.html', { vehicle_type: 'wipers' }), wipersAll.length, ['650 mm', '2 ' + t('piece'), 'Bosch']],
+    ['wip', 'catWipers', 'catWipersD', 'stergatoare-auto-v1', link('categorie.html', { vehicle_type: 'wipers' }), wipersAll.length, []],
     ['led', 'catLed', 'catLedD', 'bec-led-h7-v1', link('categorie.html', { vehicle_type: 'bulbs', tech: 'LED' }), bulbsAll.filter(p => p.attrs.tech === 'LED').length, ['6000K', '16W', 'H7']],
     ['hal', 'catHalogen', 'catHalogenD', 'bec-halogen-h7-v1', link('categorie.html', { vehicle_type: 'bulbs', tech: 'Halogen' }), bulbsAll.filter(p => p.attrs.tech === 'Halogen').length, ['3200K', '55W']],
-    ['parts', 'catParts', 'catPartsD', 'disc-frana-etrier-v1', '#request', 0, []],
   ];
+  const popular = [47, 56, 48, 59].map(byId).filter(Boolean);
   const k0 = 6000;
   const ticks = [[3200, 'Halogen'], [4300, 'Xenon'], [6000, 'LED']];
   const brandWall = D.popular.slice(0, 16);
 
   return `
-  <section class="nhero" aria-labelledby="hero-h">
-    <div class="nhero__glow" aria-hidden="true"><span></span></div>
+  <section class="nhero is-night" aria-labelledby="hero-h">
+    <div class="nhero__photo" aria-hidden="true"><picture><source media="(min-width:700px)" srcset="${img('hero-night-car.webp')}"><img src="${img('hero-night-car-800.webp')}" alt="" width="1600" height="900" fetchpriority="high"></picture></div>
     <div class="wrap nhero__in">
-      <p class="npill"><span class="npill__dot" aria-hidden="true"></span>${t('v2Pill', { n: D.brands.length })}</p>
       <h1 class="nhero__h" id="hero-h">${t('v2Title')}</h1>
-      <p class="nhero__lead">${t('v2Lead')}</p>
-      <div class="nhero__cta"><a class="btn btn--primary btn--lg" href="#finder">${t('pickCar')}</a><a class="btn btn--glass btn--lg" href="#request">${icon('search', 'ico--sm')}${t('v2Vin')}</a></div>
+      <p class="nhero__lead">${t('v2LeadS')}</p>
     </div>
-    <div class="wrap nhero__road">${HERO_CAR}<div class="ndash">${finderHome({ big: true })}</div></div>
   </section>
+  <div class="nfind"><div class="wrap"><div class="ndash">${finderHome({ big: true })}</div></div></div>
 
   <section class="nsec nsec--sun" id="parasolar" aria-labelledby="sun-h"><div class="wrap"><div class="nsun" data-sun>
     <div class="nsun__copy">
@@ -850,21 +838,34 @@ function pageHomeV2() {
     </figure>
   </div></div></section>
 
-  <section class="nsec nsec--tick" aria-labelledby="tick-h">
-    <div class="wrap"><div class="nhead"><h2 id="tick-h">${t('v2TickTitle')}</h2><p>${t('v2TickLead')}</p></div></div>
-    <div class="ticker">${marquee(row1, 0)}${marquee(row2, 1)}</div>
-  </section>
-
   <section class="nsec" aria-labelledby="cats-h"><div class="wrap">
     <div class="nhead"><h2 id="cats-h">${t('v2BentoTitle')}</h2><p>${t('catsLead')}</p></div>
     <div class="bento">${cats.map(([k, h, d, im, href, n, chips]) => `<a class="bcard bcard--${k}" href="${href}">
       <span class="bcard__t"><h3>${t(h)}</h3><small>${t(d)}</small></span>
       ${chips.length ? `<span class="bcard__chips">${chips.map(c => `<span>${c}</span>`).join('')}</span>` : ''}
-      <span class="bcard__foot"><span class="bcard__btn">${n ? t('seeProducts') : t('v2Ask')}${icon('right', 'ico--sm')}</span>${n ? `<small>${nprod(n)}</small>` : ''}</span>
-      <span class="bcard__img" aria-hidden="true"><img src="${img('cat/' + im + '.webp')}" alt="" width="${CAT_IMG[im][0]}" height="${CAT_IMG[im][1]}" loading="lazy"></span></a>`).join('')}</div>
+      <span class="bcard__img" aria-hidden="true"><img src="${img('cat/' + im + '.webp')}" alt="" width="${CAT_IMG[im][0]}" height="${CAT_IMG[im][1]}" loading="lazy"></span>
+      <span class="bcard__foot"><span class="bcard__btn">${t('seeProducts')}${icon('right', 'ico--sm')}</span><small>${nprod(n)}</small></span></a>`).join('')}</div>
   </div></section>
 
-  <section class="nsec beam" aria-labelledby="light-h" data-beam style="--kc:${kColor(k0)}"><div class="wrap">
+  <section class="nsec nsec--req" id="request" aria-labelledby="req-h"><div class="wrap"><div class="nreq">
+    <span class="nreq__obj" aria-hidden="true"><img src="${img('cat/disc-frana-etrier-v1.webp')}" alt="" width="720" height="720" loading="lazy"></span>
+    <div class="nreq__copy"><p class="npill">${icon('search', 'ico--sm')}${t('catParts')}</p><h2 id="req-h">${t('reqTitle')}</h2><p>${t('reqLead')}</p>
+      <ol class="nreq__steps">${[1, 2, 3].map(i => `<li><span aria-hidden="true">0${i}</span>${t('v2Rq' + i)}</li>`).join('')}</ol></div>
+    <form class="nreq__form" data-reqform novalidate>
+      <div class="field"><label for="rq-vin">${t('reqVin')}</label><input class="input" id="rq-vin" maxlength="17" autocapitalize="characters" spellcheck="false" placeholder="WF0AXXWPMAFJ48210" aria-describedby="rq-vin-h" style="text-transform:uppercase"><span class="fhelp" id="rq-vin-h">${t('reqVinHelp')}</span></div>
+      <div class="row2"><div class="field"><label for="rq-part">${t('reqPart')}</label><input class="input" id="rq-part" placeholder="${t('reqPartPh')}"></div>
+      <div class="field"><label for="rq-tel">${t('reqPhone')}</label><input class="input" id="rq-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="07xx xxx xxx"></div></div>
+      <button class="btn btn--primary btn--lg" type="submit">${t('reqSend')}</button>
+    </form>
+  </div></div></section>
+
+  <section class="nsec nsec--pop" aria-labelledby="pop-h"><div class="wrap">
+    <div class="nhead nhead--row"><div><h2 id="pop-h">${t('popTitle')}</h2></div><a class="btn btn--glass" href="magazin.html">${t('popAll')}${icon('right', 'ico--sm')}</a></div>
+    <div class="rail">${popular.map(p => card(p, { car: garage })).join('')}</div>
+    <div class="makers makers--row" aria-label="${t('fMaker')}">${['OSRAM', 'PHILIPS', 'BOSCH', 'HELLA'].map(x => `<a href="${link('magazin.html', { q: x[0] + x.slice(1).toLowerCase() })}">${x}</a>`).join('')}</div>
+  </div></section>
+
+  <section class="nsec nsec--dark beam is-night" aria-labelledby="light-h" data-beam style="--kc:${kColor(k0)}"><div class="wrap">
     <div class="nhead"><h2 id="light-h">${t('v2LightTitle')}</h2><p>${t('v2LightLead')}</p></div>
     <div class="kwin">
       <div class="kwin__bar"><span class="kwin__t">${icon('bulb', 'ico--sm')}${t('v2KTitle')}</span>
@@ -891,10 +892,6 @@ function pageHomeV2() {
   <section class="nsec" aria-labelledby="how-h"><div class="wrap nhow">
     <div class="nhow__list"><h2 id="how-h">${t('howTitle')}</h2>
       <ol>${[1, 2, 3].map(i => `<li><span class="nhow__n" aria-hidden="true">0${i}</span><div><h3>${t('how' + i)}</h3><p>${t('how' + i + 'd')}</p></div></li>`).join('')}</ol></div>
-    <figure class="nphoto">
-      <picture><source media="(min-width:900px)" srcset="${img('hero-night-car.webp')}"><img src="${img('hero-night-car-800.webp')}" alt="" width="1600" height="1067" loading="lazy"></picture>
-      <figcaption class="nphoto__card"><span class="okpill">${icon('check', 'ico--sm')}${t('v2Fit')}</span><b>${t('v2PhotoT')}</b><span class="nphoto__car">${logo(fc.make)}${esc(carLabel(fc))}</span></figcaption>
-    </figure>
   </div></section>
 
   <section class="nsec" aria-labelledby="brands-h"><div class="wrap">
@@ -904,36 +901,8 @@ function pageHomeV2() {
   </div></section>
 
   ${P.guides}
-
-  <section class="nsec" id="request" aria-labelledby="req-h"><div class="wrap"><div class="nreq">
-    <span class="nreq__obj" aria-hidden="true"><img src="${img('cat/disc-frana-etrier-v1.webp')}" alt="" width="720" height="720" loading="lazy"></span>
-    <div class="nreq__copy"><p class="npill">${icon('search', 'ico--sm')}${t('catParts')}</p><h2 id="req-h">${t('reqTitle')}</h2><p>${t('reqLead')}</p>
-      <ol class="nreq__steps">${[1, 2, 3].map(i => `<li><span aria-hidden="true">0${i}</span>${t('v2Rq' + i)}</li>`).join('')}</ol></div>
-    <form class="nreq__form" data-reqform novalidate>
-      <div class="field"><label for="rq-vin">${t('reqVin')}</label><input class="input" id="rq-vin" maxlength="17" autocapitalize="characters" spellcheck="false" placeholder="WF0AXXWPMAFJ48210" aria-describedby="rq-vin-h" style="text-transform:uppercase"><span class="fhelp" id="rq-vin-h">${t('reqVinHelp')}</span></div>
-      <div class="row2"><div class="field"><label for="rq-part">${t('reqPart')}</label><input class="input" id="rq-part" placeholder="${t('reqPartPh')}"></div>
-      <div class="field"><label for="rq-tel">${t('reqPhone')}</label><input class="input" id="rq-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="07xx xxx xxx"></div></div>
-      <button class="btn btn--primary btn--lg" type="submit">${t('reqSend')}</button>
-    </form>
-  </div></div></section>
   <p class="nmark" aria-hidden="true">Bonbila</p>`;
 }
-
-/* hero: a faint side outline of a car, parked behind the finder; LED blue at the back, brand yellow at the headlight */
-const HERO_CAR = `<svg class="nhero__car" viewBox="0 0 1200 360" aria-hidden="true" focusable="false">
-  <defs>
-    <linearGradient id="hc-ink" gradientUnits="userSpaceOnUse" x1="40" y1="0" x2="1160" y2="0"><stop offset="0" stop-color="var(--hc-a)"/><stop offset=".5" stop-color="var(--hc-m)"/><stop offset="1" stop-color="var(--hc-b)"/></linearGradient>
-    <radialGradient id="hc-glow"><stop offset="0" stop-color="#FFC20E" stop-opacity=".75"/><stop offset="1" stop-color="#FFC20E" stop-opacity="0"/></radialGradient>
-  </defs>
-  <g class="nhero__lines" fill="none" stroke="url(#hc-ink)" stroke-linecap="round" stroke-linejoin="round">
-    <path pathLength="1" d="M96 296C76 294 62 282 60 262L58 232C58 214 66 200 84 194L168 176C236 140 300 96 380 78C470 58 600 52 690 60C740 66 780 88 838 132C860 148 880 156 912 162L1060 184C1100 190 1124 200 1136 216C1146 232 1146 262 1138 280C1132 292 1120 298 1104 300H1006A68 68 0 0 0 870 300H330A68 68 0 0 0 194 300H120Q104 300 96 296Z"/>
-    <path pathLength="1" d="M360 150C420 112 470 92 530 82C610 72 690 74 734 86C768 96 796 118 816 140L822 150Z"/>
-    <path pathLength="1" d="M122 202C400 186 800 180 1080 194"/><path pathLength="1" d="M806 150C808 138 832 134 842 142L846 154"/>
-    <circle pathLength="1" cx="262" cy="300" r="52"/><circle pathLength="1" cx="938" cy="300" r="52"/>
-    <circle pathLength="1" cx="262" cy="300" r="30"/><circle pathLength="1" cx="938" cy="300" r="30"/>
-  </g>
-  <g class="nhero__lamp"><circle cx="1110" cy="206" r="58" fill="url(#hc-glow)"/><path d="M1052 192C1082 196 1110 202 1128 212L1120 218C1096 212 1070 207 1048 201Z" fill="#FFC20E"/></g>
-</svg>`;
 
 /* Bonbila's own windshield sunshade (from their product photos and sketches): a silver cover laid on the
    outside of the windshield, straps closed inside the front doors, wipers lowered on top. Plays once in view;
@@ -1039,40 +1008,22 @@ function bindSun() {
   const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { play(); io.disconnect(); } }), { threshold: .55 });
   io.observe(qs('.nsun__svg', b));
 }
-/* v2 homepage light/dark switch: html[data-theme=light], remembered per visitor, ?tema=zi|noapte in the link */
-function bindTheme() {
-  const btns = qsa('[data-theme-toggle]'); if (!btns.length) return;
-  const sync = () => { const on = H.dataset.theme === 'light'; btns.forEach(b => b.setAttribute('aria-pressed', String(on))); qs('meta[name=theme-color]')?.setAttribute('content', on ? '#F3F4F8' : '#000000'); };
-  const flip = () => {
-    const on = H.dataset.theme !== 'light';
-    if (on) H.dataset.theme = 'light'; else delete H.dataset.theme;
-    try { localStorage.setItem('bb_tema', on ? 'light' : 'dark'); } catch {}
-    sync();
-  };
-  btns.forEach(b => b.addEventListener('click', () => {
-    if (!document.startViewTransition || document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return flip();
-    const vt = document.startViewTransition(flip);
-    vt.ready.catch(() => {}); vt.finished.catch(() => {});
-  }));
-  sync();
-}
 function bindHome() {
   bindFinder(qs('[data-finder]'));
   bindBeam();
   bindSun();
-  bindTheme();
   const rf = qs('[data-reqform]'); rf && rf.addEventListener('submit', e => { e.preventDefault(); toast(t('reqSent')); rf.reset(); });
   const ab = qs('[data-allbrands]'); ab && ab.addEventListener('click', () => { const f = qs('#finder'); f.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => qs('.combo__btn', f).click(), 350); });
 }
 
 /* ---------- category ---------- */
 const FILTERS = {
-  wipers: [['maker', 'fMaker', p => p.brand], ['model', 'fModel', p => p.attrs.model], ['len1', 'fLen1', p => p.attrs.len1, 'chips'], ['len2', 'fLen2', p => p.attrs.len2, 'chips'], ['qty', 'fQty', p => p.attrs.qty], ['mount', 'fMount', p => p.attrs.mount, 'mounts']],
+  wipers: [['maker', 'fMaker', p => p.brand], ['len1', 'fLen1', p => p.attrs.len1, 'chips'], ['len2', 'fLen2', p => p.attrs.len2, 'chips'], ['mount', 'fMount', p => p.attrs.mount, 'hidden']],
   bulbs: [['bulb', 'fBulb', p => p.attrs.bulb, 'chips'], ['tech', 'fTech', p => p.attrs.tech], ['maker', 'fMaker', p => p.brand], ['light', 'fLight', p => p.attrs.light, 'light']],
 };
 let CS = null; // category state
 function catState() {
-  const type = params.get('vehicle_type') || (params.get('q') ? 'all' : 'wipers');
+  const type = PAGE === 'shop' ? 'all' : params.get('vehicle_type') || (params.get('q') ? 'all' : 'wipers');
   const make = params.get('vehicle_make'), model = params.get('vehicle_model'), slug = params.get('vehicle_generation');
   let car = null;
   if (make && model) {
@@ -1083,7 +1034,7 @@ function catState() {
   }
   const sel = {};
   ['tech', 'maker', 'bulb', 'len1'].forEach(k => { if (params.get(k)) sel[k] = new Set([params.get(k)]); });
-  return { type, car, make: make && !model ? make : null, q: params.get('q') || '', sel, stock: false, pmin: '', pmax: '', sort: 'rec', view: store.get('bb_view', matchMedia('(max-width:639px)').matches ? 'list' : 'grid') };
+  return { type, car, make: make && !model ? make : null, q: params.get('q') || '', sel, stock: false, pmin: '', pmax: '', sort: 'rec', page: 1, view: store.get('bb_view', matchMedia('(max-width:639px)').matches ? 'list' : 'grid') };
 }
 function baseList() {
   let list = PRODUCTS.filter(p => CS.type === 'all' || p.type === CS.type);
@@ -1108,7 +1059,7 @@ function filtersHTML(idp) {
     let vals = [...counts.keys()];
     if (k === 'mount') vals = Object.keys(MOUNTS);
     vals.sort((a, b) => (parseFloat(a) || 0) - (parseFloat(b) || 0) || String(a).localeCompare(String(b)));
-    if (!vals.length) return '';
+    if (!vals.length || kind === 'hidden') return '';
     const on = CS.sel[k] || new Set();
     let body;
     if (kind === 'chips') body = `<div class="fchips">${vals.map(v => `<button type="button" class="chip chip--plain" data-f="${k}" data-v="${esc(v)}" aria-pressed="${on.has(v)}">${esc(valLabel(k, v))}</button>`).join('')}</div>`;
@@ -1116,12 +1067,13 @@ function filtersHTML(idp) {
     else body = vals.map(v => `<label class="check"><input type="checkbox" data-f="${k}" value="${esc(v)}" ${on.has(v) ? 'checked' : ''}>${esc(valLabel(k, v))}<span class="count">${counts.get(v)}</span></label>`).join('');
     return `<details class="fgroup" ${gi < 3 || on.size ? 'open' : ''}><summary>${t(label)}${on.size ? `<span class="sel">${on.size}</span>` : ''}${icon('down')}</summary><div class="fgroup__body">${body}</div></details>`;
   }).join('');
+  const extra = CS.type !== 'wipers'; // the wipers category on redesign.bonbila.ro filters by maker and the two lengths only
   return `<div class="filters__head"><h2>${t('filters')}</h2></div>
-    <div class="fgroup"><div class="fgroup__body" style="padding-top:8px"><label class="switch">${t('onlyStock')}<input type="checkbox" role="switch" data-stock ${CS.stock ? 'checked' : ''}></label></div></div>
+    ${extra ? `<div class="fgroup"><div class="fgroup__body" style="padding-top:8px"><label class="switch">${t('onlyStock')}<input type="checkbox" role="switch" data-stock ${CS.stock ? 'checked' : ''}></label></div></div>` : ''}
     ${groups}
-    <details class="fgroup" ${CS.pmin || CS.pmax ? 'open' : ''}><summary>${t('fPrice')}${icon('down')}</summary><div class="fgroup__body"><div class="range">
+    ${extra ? `<details class="fgroup" ${CS.pmin || CS.pmax ? 'open' : ''}><summary>${t('fPrice')}${icon('down')}</summary><div class="fgroup__body"><div class="range">
       <div class="field"><label for="${idp}pmin" class="sr-only">${t('min')}</label><input class="input" id="${idp}pmin" inputmode="numeric" placeholder="${t('min')}" value="${esc(CS.pmin)}" data-pmin></div>
-      <div class="field"><label for="${idp}pmax" class="sr-only">${t('max')}</label><input class="input" id="${idp}pmax" inputmode="numeric" placeholder="${t('max')}" value="${esc(CS.pmax)}" data-pmax></div></div></div></details>
+      <div class="field"><label for="${idp}pmax" class="sr-only">${t('max')}</label><input class="input" id="${idp}pmax" inputmode="numeric" placeholder="${t('max')}" value="${esc(CS.pmax)}" data-pmax></div></div></div></details>` : ''}
     <button class="btn btn--ghost btn--block mt16" type="button" data-reset>${t('resetFilters')}</button>`;
 }
 function vbarHTML() {
@@ -1139,11 +1091,20 @@ function vbarHTML() {
       <button class="btn btn--primary btn--lg" type="button" data-go style="margin:0">${t('seeCompat')}</button>
     </div><p class="ferr finder__err" role="alert" hidden>${t('needBrandModel')}</p></div>`;
 }
+/* "Alege tipul de prindere": the mount types as a picture grid above the wipers list */
+function mountGrid() {
+  const base = baseList(), on = CS.sel.mount || new Set();
+  const counts = {}; base.forEach(p => { counts[p.attrs.mount] = (counts[p.attrs.mount] || 0) + 1; });
+  return `<section class="mountgrid" aria-labelledby="mg-h"><h2 id="mg-h">${t('mountPick')}</h2>
+    <div class="mountgrid__g">${Object.keys(MOUNTS).map(v => `<button type="button" class="mtile" data-mount="${v}" aria-pressed="${on.has(v)}" ${counts[v] ? '' : 'disabled'}><svg viewBox="0 0 44 30" aria-hidden="true">${MOUNTS[v]}</svg><b>${t('m_' + v)}</b><small>${counts[v] ? nprod(counts[v]) : '0'}</small></button>`).join('')}</div></section>`;
+}
 function pageCategory() {
   CS = catState();
-  const title = CS.q ? t('searchTitle', { q: CS.q }) : CS.type === 'bulbs' ? t('bulbsTitle') : t('wipersTitle');
-  const lead = CS.q ? '' : CS.type === 'bulbs' ? t('bulbsLead') : t('wipersLead');
+  const shop = CS.type === 'all';
+  const title = CS.q ? t('searchTitle', { q: CS.q }) : shop ? t('shopTitle') : CS.type === 'bulbs' ? t('bulbsTitle') : t('wipersTitle');
+  const lead = CS.q || shop ? '' : CS.type === 'bulbs' ? t('bulbsLead') : t('wipersLead');
   const quick = CS.type === 'wipers' ? [['', t('qAll')], ['Bosch', 'Bosch'], ['Valeo', 'Valeo'], ['SWF', 'SWF']] : CS.type === 'bulbs' ? [['H1'], ['H4'], ['H7'], ['H11'], ['W5W'], ['LED']] : [];
+  if (CS.q) CS.sort = 'rel';
   // search: matching cars as chips
   let carChips = '';
   if (CS.q) {
@@ -1152,21 +1113,22 @@ function pageCategory() {
     carChips = hits.slice(0, 10).map(([mk, md]) => `<a class="chip" href="${link('masini.html', { vehicle_make: mk, vehicle_model: md, vehicle_type: 'wipers' })}">${logo(mk)}${esc(mk + ' ' + md)}</a>`).join('');
   }
   return `<div class="wrap">
-    <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">${t('home')}</a>${icon('right')}<span aria-current="page">${esc(title)}</span></nav>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">${t('homeCrumb')}</a>${icon('right')}${CS.q ? `<a href="magazin.html">${t('shopTitle')}</a>${icon('right')}` : ''}<span aria-current="page">${esc(title)}</span></nav>
     <div class="phead"><h1>${esc(title)}</h1>${lead ? `<p>${lead}</p>` : ''}</div>
-    ${CS.q ? '' : vbarHTML()}
+    ${CS.q || shop ? '' : vbarHTML()}
+    ${CS.type === 'wipers' && !CS.q ? `<div data-mountgrid>${mountGrid()}</div>` : ''}
     ${carChips ? `<div class="quick" aria-label="${t('sCars')}">${carChips}</div>` : ''}
     ${quick.length ? `<div class="quick" role="group" aria-label="${t('filters')}">${quick.map(([v, l]) => {
       const k = CS.type === 'wipers' ? 'maker' : (v === 'LED' ? 'tech' : 'bulb');
       const on = v ? !!(CS.sel[k] && CS.sel[k].has(v)) : !(CS.sel.maker && CS.sel.maker.size);
       return `<button type="button" class="chip chip--plain" data-quick="${k}" data-v="${esc(v)}" aria-pressed="${on}">${esc(l || v)}</button>`; }).join('')}</div>` : ''}
-    <div class="shop">
+    <div class="shop${FILTERS[CS.type] ? '' : ' shop--full'}">
       ${FILTERS[CS.type] ? `<aside class="filters" aria-label="${t('filters')}" data-filters="d">${filtersHTML('d')}</aside>` : '<div></div>'}
       <div>
         <div class="toolbar">
           <p class="toolbar__count" aria-live="polite" data-count></p>
           <label class="sr-only" for="sort">${t('sort')}</label>
-          <select class="select" id="sort" data-sort><option value="rec">${t('sort')}: ${t('sortRec')}</option><option value="asc">${t('sortAsc')}</option><option value="desc">${t('sortDesc')}</option><option value="name">${t('sortName')}</option></select>
+          <select class="select" id="sort" data-sort>${CS.q ? `<option value="rel">${t('sortRel')}</option>` : ''}<option value="rec">${t('sortRec')}</option><option value="asc">${t('sortAsc')}</option><option value="desc">${t('sortDesc')}</option><option value="name">${t('sortName')}</option></select>
           <div class="viewtog" role="group" aria-label="View"><button type="button" data-view="grid" aria-label="${t('viewGrid')}" aria-pressed="${CS.view === 'grid'}">${icon('grid', 'ico--sm')}</button><button type="button" data-view="list" aria-label="${t('viewList')}" aria-pressed="${CS.view === 'list'}">${icon('list', 'ico--sm')}</button></div>
           <div class="actives" data-actives></div>
         </div>
@@ -1184,13 +1146,16 @@ function pageCategory() {
     <div class="sheet__foot"><button class="btn btn--ghost" type="button" data-reset>${t('resetFilters')}</button><button class="btn btn--primary" type="button" data-closesheet data-showbtn></button></div></div></div>
   <div class="sheet" id="ssheet" role="dialog" aria-modal="true" aria-labelledby="ssheet-h" hidden><div class="sheet__panel"><div class="sheet__grab" aria-hidden="true"></div>
     <div class="sheet__head"><h2 id="ssheet-h">${t('sort')}</h2><button class="iconbtn" type="button" data-closesheet aria-label="${t('close')}">${icon('close', 'ico--lg')}</button></div>
-    <div class="sheet__body"><div class="sortlist" role="radiogroup" aria-labelledby="ssheet-h">${[['rec', 'sortRec'], ['asc', 'sortAsc'], ['desc', 'sortDesc'], ['name', 'sortName']].map(([v, k]) => `<label class="check"><input type="radio" name="msort" value="${v}" ${CS.sort === v ? 'checked' : ''}>${t(k)}</label>`).join('')}</div>
+    <div class="sheet__body"><div class="sortlist" role="radiogroup" aria-labelledby="ssheet-h">${[...(CS.q ? [['rel', 'sortRel']] : []), ['rec', 'sortRec'], ['asc', 'sortAsc'], ['desc', 'sortDesc'], ['name', 'sortName']].map(([v, k]) => `<label class="check"><input type="radio" name="msort" value="${v}" ${CS.sort === v ? 'checked' : ''}>${t(k)}</label>`).join('')}</div>
       <p class="muted mt8" style="font-size:14px">${t('viewGrid')} / ${t('viewList')}</p><div class="viewtog mt8" role="group"><button type="button" data-view="grid" aria-label="${t('viewGrid')}" aria-pressed="${CS.view === 'grid'}">${icon('grid', 'ico--sm')}</button><button type="button" data-view="list" aria-label="${t('viewList')}" aria-pressed="${CS.view === 'list'}">${icon('list', 'ico--sm')}</button></div></div></div></div>`;
 }
 function renderResults() {
   const base = baseList(), list = filtered(base);
-  const n = list.length;
-  qs('[data-count]').textContent = nprod(n);
+  const n = list.length, PER = 16, pages = Math.max(1, Math.ceil(n / PER));
+  CS.page = Math.min(CS.page, pages);
+  const from = (CS.page - 1) * PER;
+  qs('[data-count]').textContent = n === 1 ? t('showing1') : n ? t('showing', { a: from + 1, b: Math.min(n, from + PER), n }) : '';
+  const mg = qs('[data-mountgrid]'); if (mg) mg.innerHTML = mountGrid();
   const sb = qs('[data-showbtn]'); if (sb) sb.textContent = n === 1 ? t('show1') : t('showN', { n: nprod(n) });
   const active = [];
   Object.entries(CS.sel).forEach(([k, set]) => set.forEach(v => active.push(`<button type="button" class="chip chip--plain" data-rm="${k}" data-v="${esc(v)}">${esc(valLabel(k, v))} ${icon('close', 'ico--sm x')}</button>`)));
@@ -1202,11 +1167,12 @@ function renderResults() {
   const R = qs('[data-results]');
   if (!n) {
     const carTxt = CS.car && !base.length;
-    R.innerHTML = `<div class="empty">${icon(carTxt ? 'car' : 'search', 'ico--lg')}<h3>${t('emptyTitle')}</h3><p>${carTxt ? esc(t('emptyCar', { car: carLabel(CS.car) })) : t('emptyFilters')}</p>
+    R.innerHTML = `<div class="empty">${icon(carTxt ? 'car' : 'search', 'ico--lg')}<h3>${t('emptyTitle')}</h3><p>${carTxt ? esc(t('emptyCar', { car: carLabel(CS.car) })) : base.length ? t('emptyFilters') : t('shopEmpty')}</p>
       ${carTxt ? `<a class="btn btn--primary" href="index.html#request">${t('vinLink')}</a>` : `<button class="btn btn--ghost" type="button" data-reset>${t('resetFilters')}</button>`}</div>`;
   } else {
-    R.innerHTML = `<div class="grid ${CS.view === 'list' ? 'grid--list' : ''}">${list.map(p => card(p, { car: CS.car })).join('')}</div>
-      <nav class="pager" aria-label="Pagination"><span aria-current="page">1</span></nav>`;
+    const pg = i => i === CS.page ? `<span aria-current="page">${i}</span>` : `<button type="button" data-page="${i}" aria-label="${t('pageN', { n: i })}">${i}</button>`;
+    R.innerHTML = `<div class="grid ${CS.view === 'list' ? 'grid--list' : ''}">${list.slice(from, from + PER).map(p => card(p, { car: CS.car })).join('')}</div>
+      ${pages > 1 ? `<nav class="pager" aria-label="Pagination">${CS.page > 1 ? `<button type="button" data-page="${CS.page - 1}" aria-label="${t('pagePrev')}">${icon('left', 'ico--sm')}</button>` : ''}${Array.from({ length: pages }, (_, i) => pg(i + 1)).join('')}${CS.page < pages ? `<button type="button" data-page="${CS.page + 1}" aria-label="${t('pageNext')}">${icon('right', 'ico--sm')}</button>` : ''}</nav>` : ''}`;
   }
 }
 function renderFilters() { qsa('[data-filters]').forEach(el => { el.innerHTML = filtersHTML(el.dataset.filters); }); }
@@ -1214,7 +1180,7 @@ function bindCategory() {
   renderFilters(); renderResults();
   const vb = qs('.vbar[data-finder]'); if (vb) bindFinder(vb, { make: params.get('vehicle_make') && !params.get('vehicle_model') ? params.get('vehicle_make') : null });
   const main = qs('#main');
-  const changed = (rf = true) => { if (rf) renderFilters(); renderResults(); syncQuick(); };
+  const changed = (rf = true) => { CS.page = 1; if (rf) renderFilters(); renderResults(); syncQuick(); };
   const syncQuick = () => qsa('[data-quick]').forEach(b => { const k = b.dataset.quick, v = b.dataset.v; b.setAttribute('aria-pressed', v ? !!(CS.sel[k] && CS.sel[k].has(v)) : !(CS.sel[k] && CS.sel[k].size)); });
   main.addEventListener('change', e => {
     const el = e.target;
@@ -1227,6 +1193,8 @@ function bindCategory() {
   const refocus = (scope, sel) => { if (!scope) return; const el = qs(`[data-filters="${scope}"] ${sel}`); if (el) el.focus({ preventScroll: true }); };
   main.addEventListener('click', e => {
     const b = e.target.closest('button,a'); if (!b) return;
+    if (b.matches('[data-page]')) { CS.page = +b.dataset.page; renderResults(); qs('.toolbar').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); return; }
+    if (b.matches('[data-mount]')) { const v = b.dataset.mount; CS.sel.mount = CS.sel.mount && CS.sel.mount.has(v) ? new Set() : new Set([v]); changed(); const nb = qs(`[data-mount="${v}"]`); nb && nb.focus({ preventScroll: true }); return; }
     if (b.matches('[data-f]')) { const k = b.dataset.f, v = b.dataset.v; CS.sel[k] = CS.sel[k] || new Set(); CS.sel[k].has(v) ? CS.sel[k].delete(v) : CS.sel[k].add(v); const keep = b.closest('[data-filters]')?.dataset.filters; changed(); refocus(keep, `[data-f="${k}"][data-v="${CSS.escape(v)}"]`); }
     else if (b.matches('[data-quick]')) { const k = b.dataset.quick, v = b.dataset.v; if (!v) { CS.sel[k] = new Set(); } else { CS.sel[k] = CS.sel[k] && CS.sel[k].has(v) && CS.sel[k].size === 1 ? new Set() : new Set([v]); } changed(); }
     else if (b.matches('[data-rm]')) { const k = b.dataset.rm; if (k === 'stock') CS.stock = false; else if (k === 'price') { CS.pmin = CS.pmax = ''; } else CS.sel[k].delete(b.dataset.v); changed(); }
@@ -1270,7 +1238,7 @@ function pageMasini() {
       return `<a class="gen" data-g="${esc(g.name.split(' - ')[0])}" href="${link('categorie.html', { vehicle_type: type, vehicle_make: make, vehicle_model: model, vehicle_generation: g.slug })}">
         ${n || yr ? `<span class="gen__count">${yr ? `<span class="badge badge--brand">${icon('calendar', 'ico--sm')}${year}</span>` : ''} ${n ? `<span class="badge badge--ok">${nprod(n)}</span>` : ''}</span>` : ''}
         <span class="gen__img"><img src="${img('gens/' + g.img)}" alt="${esc(make + ' ' + g.name)}" width="640" height="480" loading="${i < 4 ? 'eager' : 'lazy'}" decoding="async"></span>
-        <span class="gen__body"><small>${esc(make)}</small><h2>${esc(g.name)}</h2><span class="gen__years" title="${esc(t('genYears', { y: yearsLabel(g.from, g.to) }))}">${icon('calendar', 'ico--sm')}${esc(yearsLabel(g.from, g.to))}</span>
+        <span class="gen__body"><small>${esc(make)}</small><h2>${esc(g.name)}</h2><span class="gen__years">${icon('calendar', 'ico--sm')}${esc(t('genYears', { y: yearsLabel(g.from, g.to) }))}</span>
         <span class="gen__cta"><span class="btn btn--primary"><span class="l">${t('genGo')}</span><span class="s">${t('genPick')}</span></span></span></span></a>`; }).join('')}</div>`
       : `<div class="empty mt16">${logo(make)}<p>${esc(t('genNoData', { car }))}</p><a class="btn btn--primary" href="${link('categorie.html', { vehicle_type: type, vehicle_make: make, vehicle_model: model })}">${esc(t('genContinue', { car }))}</a></div>`}
     <div class="vinhelp">${icon('doc')}<p>${t('vinHelp')}</p><a class="btn btn--ghost btn--sm" href="index.html#request" style="margin-left:auto">${t('vinLink')}</a></div>
@@ -1300,7 +1268,7 @@ function pageProduct() {
   const related = PRODUCTS.filter(x => x.id !== p.id && x.type === p.type).sort((a, b) => (b.brand === p.brand) - (a.brand === p.brand)).slice(0, 4);
   const imgs = p.imgs;
   return `<div class="wrap">
-    <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">${t('home')}</a>${icon('right')}<a href="${link('categorie.html', { vehicle_type: p.type })}">${cat}</a>${icon('right')}<span aria-current="page">${esc(p.brand)} ${esc(A.model || A.bulb)}</span></nav>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">${t('home')}</a>${icon('right')}<a href="${link('categorie.html', { vehicle_type: p.type })}">${cat}</a>${icon('right')}<span aria-current="page">${esc(pname(p))}</span></nav>
     <div class="pdp">
       <div class="gallery">
         <div class="gallery__main"><div class="gallery__track" data-track tabindex="0" aria-label="${esc(pname(p))}">${imgs.map((s, i) => `<figure><img src="${img(s)}" alt="${esc(pname(p))} – ${i + 1}/${imgs.length}" width="600" height="600" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}></figure>`).join('')}</div>
@@ -1309,32 +1277,39 @@ function pageProduct() {
         ${imgs.length > 1 ? `<div class="gallery__thumbs">${imgs.map((s, i) => `<button type="button" data-thumb="${i}" aria-label="${i + 1}/${imgs.length}" ${i ? '' : 'aria-current="true"'}><img src="${img(s)}" alt="" width="72" height="72"></button>`).join('')}</div>` : ''}
       </div>
       <div class="buybox">
-        <div class="buybox__meta"><span class="pcard__brand">${esc(p.brand)}</span><span>${t('code')}: ${esc(p.sku)}</span></div>
+        <div class="buybox__meta"><span class="pcard__brand">${esc(p.brand)}</span><span>${t('codeP')}: ${esc(p.sku)}</span></div>
         <h1>${esc(pname(p))}</h1>
+        <span class="stock stock--${p.stock}">${t('st_' + p.stock)}</span>
+        <div class="pricebox"><span class="price${sale ? ' price--sale' : ''}">${sale ? `<del>${money(p.reg)}</del>` : ''}${priceHTML(p.price)}</span><span class="vat">${t('vat')}</span></div>
+        <ul class="ticks ticks--buy">${[p.type === 'bulbs' ? 'tickB1' : 'tickW1', 'tick2', 'tick3'].map(k => `<li>${icon('check')}${t(k)}</li>`).join('')}</ul>
         ${pgfx(p)}
         ${fit}
-        ${p.fits.length ? `<div><p class="flabel" style="margin-bottom:8px">${t('fitList')}</p><div class="fitlist">${p.fits.map(f => { const g = findGen(f.make, f.model, f.gen); return `<a class="chip" href="${link('categorie.html', { vehicle_type: p.type, vehicle_make: f.make, vehicle_model: f.model, vehicle_generation: g ? g.slug : '' })}">${logo(f.make)}${esc(genShort(f.make, f.gen))}${g ? ` <span class="muted">${yearsLabel(g.from, g.to)}</span>` : ''}</a>`; }).join('')}</div></div>`
-          : p.type === 'wipers' ? `<p class="notice">${icon('info')}<span>${t('fitUniversal')}</span></p>` : ''}
-        <div class="pricebox"><span class="price${sale ? ' price--sale' : ''}">${sale ? `<del>${money(p.reg)}</del>` : ''}${priceHTML(p.price)}</span><span class="vat">${t('vat')}</span><span class="stock stock--${p.stock}" style="padding-bottom:6px">${t('st_' + p.stock)}</span></div>
         <div class="buyrow" data-buyrow>
           <div class="qty" role="group" aria-label="${t('qty')}"><button type="button" data-q="-1" aria-label="${t('dec')}">${icon('minus', 'ico--sm')}</button><input type="number" inputmode="numeric" min="1" max="99" value="1" aria-label="${t('qty')}" data-qty><button type="button" data-q="1" aria-label="${t('inc')}">${icon('plus', 'ico--sm')}</button></div>
           <button class="btn btn--primary btn--lg" type="button" data-buy ${p.stock === 'out' ? 'disabled' : ''}>${icon('cart')}${t('add')}</button>
           <button class="iconbtn iconbtn--line" type="button" data-fav="${p.id}" aria-pressed="${wished(p.id)}" aria-label="${t('fav')}" style="width:56px;height:56px">${icon('heart')}</button>
         </div>
-        <ul class="usps">
-          <li>${icon('truck')}<span>${t('uspShip')}<small>${t('uspShipD')}</small></span></li>
-          <li>${icon('ret')}<span>${t('uspRet')}<small>${t('uspRetD')}</small></span></li>
-          <li>${icon('headset')}<span>${t('uspHelp')}<small>${t('uspHelpD', { p: `<a href="tel:+40771147147">${t('phone')}</a>` })}</small></span></li>
+        <p class="freeship">${icon('truck', 'ico--sm')}<span>${t('freeShipNote', { x: `<b>${money(FREE_SHIP)}</b>` })}</span></p>
+        <ul class="pbadges">
+          <li>${icon('truck')}<span><b>${t('bShip')}</b><small>${t('bShipD')}</small></span></li>
+          <li>${icon('ret')}<span><b>${t('bRet')}</b><small>${t('bRetD')}</small></span></li>
+          <li>${icon('shield')}<span><b>${t('bOrig')}</b><small>${t('bOrigD')}</small></span></li>
         </ul>
       </div>
     </div>
-    <div class="ptabs ptabs__grid">
-      <div>
-        <details class="acc" open><summary>${t('tDesc')}${icon('down')}</summary><div class="acc__body"><p>${esc(t(p.type === 'bulbs' ? 'descBulbs' : 'descWipers', { m: p.brand + ' ' + (A.model || A.bulb) }))}</p>
-          <ul class="ticks">${p.type === 'wipers' ? ['ticks1', 'ticks2', 'ticks3'].map(k => `<li>${icon('check')}${t(k)}</li>`).join('') : ''}</ul></div></details>
-        <details class="acc"><summary>${t('tShip')}${icon('down')}</summary><div class="acc__body"><p>${t('shipText')}</p></div></details>
+    <div class="ptabs2" data-ptabs>
+      <div class="ptabs2__list" role="tablist" aria-label="${esc(pname(p))}">${[['d', 'tDesc'], ['s', 'tSpecs'], ['l', 'tShip']].map(([k, l], i) => `<button type="button" role="tab" id="pt-${k}" aria-controls="pp-${k}" aria-selected="${!i}" ${i ? 'tabindex="-1"' : ''}>${t(l)}</button>`).join('')}</div>
+      <div class="ptabs2__panel" role="tabpanel" id="pp-d" aria-labelledby="pt-d" tabindex="0">
+        <h2>${esc(pname(p))}</h2>
+        <p>${esc(t(p.type === 'bulbs' ? 'descBulbs' : 'descWipers', { m: p.brand + ' ' + (A.model || A.bulb) }))}</p>
+        ${p.type === 'wipers' ? `<ul class="ticks">${['ticks1', 'ticks2', 'ticks3'].map(k => `<li>${icon('check')}${t(k)}</li>`).join('')}</ul>` : ''}
+        <h3>${t('dedicated')}</h3>
+        ${p.fits.length ? `<div class="fitlist">${p.fits.map(f => { const g = findGen(f.make, f.model, f.gen); return `<a class="chip" href="${link('categorie.html', { vehicle_type: p.type, vehicle_make: f.make, vehicle_model: f.model, vehicle_generation: g ? g.slug : '' })}">${logo(f.make)}${esc(genShort(f.make, f.gen))}${g ? ` <span class="muted">${yearsLabel(g.from, g.to)}</span>` : ''}</a>`; }).join('')}</div>`
+          : `<p class="muted">${p.type === 'wipers' ? t('fitUniversal') : t('universal')}</p>`}
+        ${p.type === 'wipers' ? `<p><a class="arrowlink" href="index.html#finder">${t('dedicatedLink')}</a></p>` : ''}
       </div>
-      <details class="acc" open><summary>${t('tSpecs')}${icon('down')}</summary><div class="acc__body"><table class="specs"><tbody>${specs.filter(s => s[1]).map(([k, v]) => `<tr><th scope="row">${t(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table></div></details>
+      <div class="ptabs2__panel" role="tabpanel" id="pp-s" aria-labelledby="pt-s" tabindex="0" hidden><table class="specs"><tbody>${specs.filter(s => s[1]).map(([k, v]) => `<tr><th scope="row">${t(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table></div>
+      <div class="ptabs2__panel" role="tabpanel" id="pp-l" aria-labelledby="pt-l" tabindex="0" hidden><p>${t('shipText')}</p><p>${t('freeShipNote', { x: money(FREE_SHIP) })}. ${t('bShip')}: ${t('bShipD')}.</p></div>
     </div>
     <section class="section section--tight" aria-labelledby="rel-h"><div class="shead"><h2 id="rel-h">${t('similar')}</h2></div><div class="rail">${related.map(x => card(x, { car: garage })).join('')}</div></section>
   </div>
@@ -1350,6 +1325,12 @@ function bindProduct() {
   if (track) {
     track.addEventListener('scroll', () => { const i = Math.round(track.scrollLeft / track.clientWidth); if (cnt) cnt.textContent = `${i + 1} / ${p.imgs.length}`; qsa('[data-thumb]').forEach(b => b.toggleAttribute('aria-current', +b.dataset.thumb === i)); }, { passive: true });
     qsa('[data-thumb]').forEach(b => b.addEventListener('click', () => track.scrollTo({ left: track.clientWidth * +b.dataset.thumb, behavior: 'smooth' })));
+  }
+  const tl = qs('[data-ptabs] [role=tablist]');
+  if (tl) {
+    const tabs = qsa('[role=tab]', tl);
+    const sel = (tb, focus) => { tabs.forEach(x => { const on = x === tb; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; qs('#' + x.getAttribute('aria-controls')).hidden = !on; }); if (focus) tb.focus(); };
+    tabs.forEach((tb, i) => { tb.addEventListener('click', () => sel(tb)); tb.addEventListener('keydown', e => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d) { e.preventDefault(); sel(tabs[(i + d + tabs.length) % tabs.length], true); } }); });
   }
   const bar = qs('[data-pmbar]'), row = qs('[data-buyrow]');
   if (bar && row && 'IntersectionObserver' in window) new IntersectionObserver(([e]) => bar.classList.toggle('is-hidden', e.isIntersecting || e.boundingClientRect.top > 0)).observe(row);
@@ -1380,7 +1361,7 @@ function renderCart() {
   const box = qs('[data-cart]'), sub = cartTotal();
   const bar = qs('[data-cbar]');
   if (!cart.length) {
-    box.innerHTML = `<div class="empty">${icon('cart', 'ico--lg')}<h3>${t('cartEmpty')}</h3><p>${t('cartEmptyD')}</p><a class="btn btn--primary" href="index.html#finder">${t('chooseCar')}</a></div>`;
+    box.innerHTML = `<div class="empty">${icon('cart', 'ico--lg')}<h3>${t('cartEmpty')}</h3><p>${t('cartEmptyD')}</p><div class="empty__btns"><a class="btn btn--primary" href="magazin.html">${t('backShop')}</a><a class="btn btn--ghost" href="index.html#finder">${t('chooseCar')}</a></div></div>`;
     if (bar) bar.hidden = true; document.body.classList.remove('has-mbar'); return;
   }
   document.body.classList.add('has-mbar');
@@ -1434,8 +1415,26 @@ function coTotals() {
   const ship = d === 'pickup' || sub >= FREE_SHIP ? 0 : SHIP_COST;
   return { sub, ship, total: sub + ship };
 }
+/* WooCommerce billing / shipping fields, in the order of the address form on redesign.bonbila.ro */
+const COUNTY_OPTS = sel => `<option value="">${t('coChooseCounty')}</option>${COUNTIES.map(c => `<option ${c === sel ? 'selected' : ''}>${c}</option>`).join('')}`;
+function addrFields(pre, v = {}, opts = {}) {
+  const req = '<span class="req" aria-hidden="true">*</span>';
+  const inp = (id, label, attrs = '', cls = '', required = true) => `<div class="field ${cls}"><label for="${pre}${id}">${label}${required ? ' ' + req : ''}</label><input class="input" id="${pre}${id}" name="${pre}${id}" ${required ? 'required' : ''} value="${esc(v[id] || '')}" ${attrs}><span class="ferr" id="${pre}${id}-e" hidden>${t('cfFill')}</span></div>`;
+  const countries = t('countries').split('|');
+  return `<div class="grid3 addr">
+    ${inp('first', t('coFirst'), 'autocomplete="given-name"')}${inp('last', t('coLast'), 'autocomplete="family-name"')}
+    <div class="field span2"><label for="${pre}country">${t('coCountry')} ${req}</label><select class="select" id="${pre}country" name="${pre}country" required autocomplete="country-name">${countries.map((c, i) => `<option ${i === 0 ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
+    ${inp('street', t('coStreet'), `autocomplete="address-line1" placeholder="${t('coStreetPh')}"`, 'span2')}
+    ${inp('apt', `<span class="sr-only">${t('coApt')}</span>`, `autocomplete="address-line2" placeholder="${t('coApt')}"`, 'span2', false)}
+    ${inp('city', t('coCity'), 'autocomplete="address-level2"')}
+    <div class="field"><label for="${pre}county">${t('coCounty')} ${req}</label><select class="select" id="${pre}county" name="${pre}county" required autocomplete="address-level1">${COUNTY_OPTS(v.county)}</select><span class="ferr" id="${pre}county-e" hidden>${t('cfFill')}</span></div>
+    ${inp('zip', t('coZip'), 'inputmode="numeric" autocomplete="postal-code"')}
+    ${opts.contact ? inp('tel', t('coPhone'), 'type="tel" autocomplete="tel" inputmode="tel"') + inp('email', t('coEmail'), 'type="email" autocomplete="email" inputmode="email"', 'span2') : ''}
+    ${opts.company ? `<label class="check span2"><input type="checkbox" name="${pre}pj" data-pj ${v.pj ? 'checked' : ''}><span>${t('coCompanyQ')} <span class="muted">${t('opt')}</span></span></label>
+      <div class="grid3 span2" data-company ${v.pj ? '' : 'hidden'}>${inp('company', t('coCompanyName') + ` <span class="muted">${t('opt')}</span>`, 'autocomplete="organization"', 'span2', false)}${inp('cui', t('coCui') + ` <span class="muted">${t('opt')}</span>`, '', '', false)}${inp('reg', t('coReg') + ` <span class="muted">${t('opt')}</span>`, '', '', false)}</div>` : ''}
+  </div>`;
+}
 function pageCheckout() {
-  const f = (id, label, attrs = '', cls = '') => `<div class="field ${cls}"><label for="${id}">${label} <span class="req" aria-hidden="true">*</span></label><input class="input" id="${id}" name="${id}" required ${attrs}><span class="ferr" id="${id}-e" hidden>${t('cfFill')}</span></div>`;
   return `<div class="wrap">
     <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">${t('home')}</a>${icon('right')}<a href="cos.html">${t('cartTitle')}</a>${icon('right')}<span aria-current="page">${t('coTitle')}</span></nav>
     <div class="phead"><h1>${t('coTitle')}</h1></div>
@@ -1443,36 +1442,28 @@ function pageCheckout() {
     <div class="cartgrid" data-co>
       <form class="co" novalidate data-coform>
         <details class="cosum"><summary><span>${icon('cart', 'ico--sm')} ${t('coShowSum')}</span><b data-cotot></b></summary>${miniSummary()}</details>
-        <section class="cobox" aria-labelledby="co1"><h2 id="co1"><span class="n">1</span>${t('coContact')}</h2>
-          <div class="seg" role="radiogroup" aria-label="${t('coClient')}"><label><input type="radio" name="client" value="pf" checked>${icon('user', 'ico--sm')}${t('pf')}</label><label><input type="radio" name="client" value="pj">${icon('store', 'ico--sm')}${t('pj')}</label></div>
-          <div class="grid3">${f('email', t('coEmail'), 'type="email" autocomplete="email" inputmode="email"')}${f('tel', t('coPhone'), 'type="tel" autocomplete="tel" inputmode="tel"')}${f('fname', t('coFirst'), 'autocomplete="given-name"')}${f('lname', t('coLast'), 'autocomplete="family-name"')}</div>
-          <div class="grid3" data-company hidden>${f('company', t('coCompanyName'), 'autocomplete="organization"', 'span2')}${f('cui', t('coCui'))}${f('reg', t('coReg'))}</div>
+        <section class="cobox" aria-labelledby="co1"><h2 id="co1"><span class="n">1</span>${t('coBilling')}</h2>
+          ${addrFields('b_', {}, { contact: true, company: true })}
+          <label class="check"><input type="checkbox" data-shipdiff><span>${t('coShipDiff')}</span></label>
+          <div data-shipaddr hidden><h3 class="cobox__h3">${t('coShipTo')}</h3>${addrFields('s_')}</div>
+          <div class="field"><label for="note">${t('coNotes')}</label><textarea class="input" id="note" placeholder="${t('coNotesPh')}"></textarea></div>
         </section>
-        <section class="cobox" aria-labelledby="co2"><h2 id="co2"><span class="n">2</span>${t('coAddress')}</h2>
-          <div class="grid3">
-            <div class="field"><label for="county">${t('coCounty')} <span class="req" aria-hidden="true">*</span></label><select class="select" id="county" name="county" required autocomplete="address-level1"><option value="">${t('coChooseCounty')}</option>${COUNTIES.map(c => `<option>${c}</option>`).join('')}</select><span class="ferr" id="county-e" hidden>${t('cfFill')}</span></div>
-            ${f('city', t('coCity'), 'autocomplete="address-level2"')}
-            ${f('street', t('coStreet'), 'autocomplete="street-address"', 'span2')}
-            <div class="field"><label for="zip">${t('coZip')}</label><input class="input" id="zip" name="zip" inputmode="numeric" autocomplete="postal-code" aria-describedby="zip-h"><span class="fhelp" id="zip-h">${t('coZipHelp')}</span></div>
-          </div>
-        </section>
-        <section class="cobox" aria-labelledby="co3"><h2 id="co3"><span class="n">3</span>${t('coDelivery')}</h2>
+        <section class="cobox" aria-labelledby="co3"><h2 id="co3"><span class="n">2</span>${t('coDelivery')}</h2>
           <div class="opts" role="radiogroup" aria-labelledby="co3">
-            ${[['courier', 'truck', 'dCourier', 'dCourierD'], ['locker', 'box', 'dLocker', 'dLockerD'], ['pickup', 'store', 'dPickup', 'dPickupD']].map(([v, ic, a, b], i) => `<label class="opt"><input type="radio" name="delivery" value="${v}" ${i ? '' : 'checked'}><span class="dot"></span>${icon(ic)}<div><b>${t(a)}</b><small>${t(b)}</small></div><span class="tag" data-dprice="${v}"></span></label>`).join('')}
+            ${[['courier', 'truck', 'dCourier', 'dCourierD'], ['pickup', 'store', 'dPickup', 'dPickupD']].map(([v, ic, a, b], i) => `<label class="opt"><input type="radio" name="delivery" value="${v}" ${i ? '' : 'checked'}><span class="dot"></span>${icon(ic)}<div><b>${t(a)}</b><small>${t(b, { x: money(FREE_SHIP) })}</small></div><span class="tag" data-dprice="${v}"></span></label>`).join('')}
           </div>
         </section>
-        <section class="cobox" aria-labelledby="co4"><h2 id="co4"><span class="n">4</span>${t('coPay')}</h2>
+        <section class="cobox" aria-labelledby="co4"><h2 id="co4"><span class="n">3</span>${t('coPay')}</h2>
           <div class="opts" role="radiogroup" aria-labelledby="co4">
-            ${[['card', 'card', 'pCard', 'pCardD'], ['cod', 'cash', 'pCod', 'pCodD'], ['transfer', 'bank', 'pTransfer', 'pTransferD']].map(([v, ic, a, b], i) => `<label class="opt" ${v === 'transfer' ? 'data-pjonly hidden' : ''}><input type="radio" name="pay" value="${v}" ${i ? '' : 'checked'}><span class="dot"></span>${icon(ic)}<div><b>${t(a)}</b><small>${t(b)}</small></div></label>`).join('')}
+            ${[['cod', 'cash', 'pCod', 'pCodD'], ['card', 'card', 'pCard', 'pCardD'], ['transfer', 'bank', 'pTransfer', 'pTransferD']].map(([v, ic, a, b], i) => `<label class="opt" ${v === 'transfer' ? 'data-pjonly hidden' : ''}><input type="radio" name="pay" value="${v}" ${i ? '' : 'checked'}><span class="dot"></span>${icon(ic)}<div><b>${t(a)}</b><small>${t(b)}</small></div></label>`).join('')}
           </div>
-          <details class="optional"><summary>${icon('doc')}<span>${t('coNote')}</span>${icon('plus')}</summary><div class="optional__body"><label class="sr-only" for="note">${t('coNote')}</label><textarea class="input" id="note" placeholder="${t('coNotePh')}"></textarea></div></details>
           <label class="check"><input type="checkbox" required id="terms"><span>${t('coTerms', { t: `<a class="link" href="#">${t('coTermsT')}</a>`, p: `<a class="link" href="#">${t('coTermsP')}</a>` })}</span></label>
           <span class="ferr" id="terms-e" hidden>${t('cfFill')}</span>
           <button class="btn btn--primary btn--lg btn--block" type="submit">${icon('lock', 'ico--sm')}${t('coPlace')}&ensp;<span data-cotot></span></button>
         </section>
       </form>
       <aside class="summary co-aside" aria-labelledby="sum2-h">
-        <h2 id="sum2-h">${t('summary')}</h2>
+        <h2 id="sum2-h">${t('coYourOrder')}</h2>
         ${miniSummary()}
         <div class="srow"><span>${t('subtotal')}</span><span data-cosub></span></div>
         <div class="srow"><span>${t('shipping')}</span><span data-coship></span></div>
@@ -1493,7 +1484,8 @@ function bindCheckout() {
   upd();
   const form = qs('[data-coform]');
   form.addEventListener('change', e => {
-    if (e.target.name === 'client') { const pj = e.target.value === 'pj'; qs('[data-company]').hidden = !pj; qsa('[data-company] input').forEach(i => i.required = pj); qs('[data-pjonly]').hidden = !pj; }
+    if (e.target.matches('[data-pj]')) { const pj = e.target.checked; qs('[data-company]', form).hidden = !pj; qs('[data-pjonly]').hidden = !pj; if (!pj && qs('[name=pay]:checked').value === 'transfer') qs('[name=pay][value=cod]').checked = true; }
+    if (e.target.matches('[data-shipdiff]')) qs('[data-shipaddr]', form).hidden = !e.target.checked;
     if (e.target.name === 'delivery') upd();
   });
   form.addEventListener('submit', e => {
@@ -1511,10 +1503,240 @@ function bindCheckout() {
   });
 }
 
+/* ---------- contact (structure of redesign.bonbila.ro/contact/) ---------- */
+const MAPS = 'https://www.google.com/maps/search/?api=1&query=Str.+Alexandria+34+Vladimirescu+Arad';
+function pageContact() {
+  const req = '<span class="req" aria-hidden="true">*</span>';
+  const f = (id, label, attrs = '', required = true) => `<div class="field"><label for="${id}">${label}${required ? ' ' + req : ''}</label><input class="input" id="${id}" name="${id}" ${required ? 'required' : ''} ${attrs}><span class="ferr" id="${id}-e" hidden>${t('ctFill')}</span></div>`;
+  return `<section class="cthero"><div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">${t('home')}</a>${icon('right')}<span aria-current="page">${t('navContact')}</span></nav>
+      <h1>${t('ctTitle')}</h1><p>${t('ctLead')}</p>
+      <ul class="ctbadges"><li>${icon('truck', 'ico--sm')}${t('ctB1')}</li><li>${icon('headset', 'ico--sm')}${t('ctB2')}</li><li>${icon('car', 'ico--sm')}${t('ctB3')}</li></ul>
+    </div></section>
+    <div class="wrap ctgrid">
+      <form class="ctform panel" data-ctform novalidate aria-labelledby="ctf-h">
+        <h2 id="ctf-h">${t('ctFormT')}</h2><p class="muted">${t('ctFormL')}</p>
+        <div class="grid3">
+          ${f('ct-name', t('ctName'), 'autocomplete="name"')}
+          ${f('ct-tel', t('ctPhone'), 'type="tel" inputmode="tel" autocomplete="tel"')}
+          <div class="span2">${f('ct-email', t('ctEmail'), 'type="email" inputmode="email" autocomplete="email"')}</div>
+          <div class="field span2"><label for="ct-subj">${t('ctSubject')}</label><select class="select" id="ct-subj"><option value="">${t('ctSubjectPh')}</option>${['ctS1', 'ctS2', 'ctS3', 'ctS4'].map(k => `<option>${t(k)}</option>`).join('')}</select></div>
+          <div class="field span2"><label for="ct-msg">${t('ctMsg')}</label><textarea class="input" id="ct-msg" rows="5"></textarea></div>
+          <div class="span2">${f('ct-order', t('ctOrder'), 'inputmode="numeric"', false)}</div>
+        </div>
+        <label class="check"><input type="checkbox" id="ct-ok" required><span>${t('ctConsent')}</span></label><span class="ferr" id="ct-ok-e" hidden>${t('ctFill')}</span>
+        <div class="ctform__foot"><button class="btn btn--primary btn--lg" type="submit">${t('ctSend')}</button><span class="ctsafe">${icon('shield', 'ico--sm')}${t('ctSafe')}</span></div>
+      </form>
+      <aside class="ctside">
+        <section class="panel" aria-labelledby="ctq-h"><h2 id="ctq-h">${t('ctQuick')}</h2>
+          <ul class="ctlist"><li><a href="tel:+40771147147">${icon('phone', 'ico--sm')}${t('phone')}</a></li><li><a href="tel:+40771148148">${icon('phone', 'ico--sm')}${t('phone2')}</a></li><li><a href="mailto:${t('email')}">${icon('mail', 'ico--sm')}${t('email')}</a></li></ul>
+          <a class="btn btn--wa btn--block" href="https://wa.me/40771147147" rel="noopener">${WA_ICON}${t('ctWa')}</a></section>
+        <section class="panel" aria-labelledby="cth-h"><h2 id="cth-h">${t('ctHours')}</h2>
+          <dl class="hours"><div><dt>${t('ctMonFri')}</dt><dd>09:00–17:00</dd></div><div><dt>${t('ctSat')}</dt><dd>09:00–13:00</dd></div><div><dt>${t('ctSun')}</dt><dd>${t('ctClosed')}</dd></div></dl>
+          <p class="muted ctnote">${t('ctHoursNote')}</p></section>
+        <section class="panel" aria-labelledby="cts-h"><h2 id="cts-h">${t('ctHq')}</h2>
+          <p class="ctaddr">${icon('pin', 'ico--sm')}<span>Str. Alexandria, Nr. 34<br>Vladimirescu, Arad</span></p>
+          <a class="arrowlink" href="${MAPS}" rel="noopener">${t('ctDirections')}</a></section>
+      </aside>
+    </div>
+    <div class="wrap">
+      <a class="ctmap" href="${MAPS}" rel="noopener" aria-label="${t('ctFindUs')}: Str. Alexandria, Nr. 34, Vladimirescu, Arad">
+        <span class="ctmap__roads" aria-hidden="true"></span>
+        <span class="ctmap__pin" aria-hidden="true"><img src="${img('favicon.png')}" alt="" width="32" height="32"></span>
+        <span class="ctmap__card"><b>${t('ctFindUs')}</b><span>Str. Alexandria, Nr. 34,<br>Vladimirescu, Arad</span><span class="arrowlink">${t('ctDirections')}</span></span>
+      </a>
+      <div class="ctfaq">
+        <a class="panel" href="index.html#finder">${icon('car')}<b>${t('ctF1')}</b><span>${t('ctF1d')}</span></a>
+        <a class="panel" href="#ctf-h">${icon('calendar')}<b>${t('ctF2')}</b><span>${t('ctF2d')}</span></a>
+        <a class="panel" href="cont.html?panel=orders">${icon('box')}<b>${t('ctF3')}</b><span>${t('ctF3d')}</span></a>
+      </div>
+      <div class="ctpart"><div><h2>${t('ctPartT')}</h2><p>${t('ctPartL')}</p></div><a class="btn btn--primary btn--lg" href="index.html#request">${t('ctPartBtn')}${icon('right', 'ico--sm')}</a></div>
+    </div>`;
+}
+function validate(form) {
+  let first = null;
+  qsa('input[required],select[required]', form).forEach(i => {
+    if (i.closest('[hidden]')) return;
+    const ok = i.type === 'checkbox' ? i.checked : i.type === 'email' ? /^\S+@\S+\.\S+$/.test(i.value) : !!i.value.trim();
+    i.setAttribute('aria-invalid', !ok); const er = qs('#' + i.id + '-e'); if (er) { er.hidden = ok; i.setAttribute('aria-describedby', er.id); } if (!ok && !first) first = i;
+  });
+  if (first) first.focus();
+  return !first;
+}
+function bindContact() {
+  const f = qs('[data-ctform]');
+  f.addEventListener('submit', e => { e.preventDefault(); if (!validate(f)) return; toast(t('ctSent')); f.reset(); });
+}
+
+/* ---------- my account (WooCommerce "Contul meu" + Bonbila panels, as on redesign.bonbila.ro/contul-meu/) ----------
+   Demo only: a made-up customer, orders built from the catalogue, everything else in localStorage. */
+const ME = { first: 'Andrei', last: 'Popescu', email: 'andrei.popescu@exemplu.ro', tel: '0740 000 000', street: 'Str. Exemplu nr. 10', city: 'Arad', county: 'Arad', zip: '310000' };
+const ORDERS = (() => {
+  const w = PRODUCTS.filter(p => p.type === 'wipers' && p.fits.length);
+  const line = (p, plus = 3) => { const f = p.fits[0], g = findGen(f.make, f.model, f.gen); return { id: p.id, qty: 1, car: genShort(f.make, f.gen), year: (g ? g.from : 2015) + plus }; };
+  const mk = (n, d, items) => { const sub = items.reduce((a, l) => a + byId(l.id).price * l.qty, 0), ship = sub >= FREE_SHIP ? 0 : SHIP_COST; return { n, d, items, sub, ship, total: sub + ship }; };
+  return [mk(9122, '2026-11-17', [line(w[0]), line(w[1], 1), line(w[2], 4)]), mk(9121, '2026-11-17', [line(w[3]), line(w[4], 2), line(w[5])]), mk(7894, '2026-11-03', [line(w[6], 5)]), mk(7892, '2026-11-03', [line(w[7])])];
+})();
+const dShort = d => new Date(d + 'T12:00').toLocaleDateString(LANG === 'de' ? 'de-DE' : 'ro-RO', { day: '2-digit', month: '2-digit', year: 'numeric' });
+const dLong = d => new Date(d + 'T12:00').toLocaleDateString(LANG === 'de' ? 'de-DE' : 'ro-RO', { day: 'numeric', month: 'long', year: 'numeric' });
+const nItems = n => n === 1 ? t('acItem1') : t('acItems', { n });
+const AC_NAV = [['dashboard', 'grid', 'acDash'], ['orders', 'box', 'acOrders'], ['vehicles', 'car', 'acCars'], ['favorites', 'heart', 'acFavs'], ['edit-address', 'pin', 'acAddr'], ['returns', 'ret', 'acRet'], ['requests', 'mail', 'acReq'], ['edit-account', 'user', 'acDetails']];
+function acHref(panel, q = {}) { return link('cont.html', panel === 'dashboard' ? q : { panel, ...q }); }
+function pageAccount() {
+  let panel = params.get('panel') || 'dashboard';
+  if (panel === 'logout') { store.set('bb_logged', false); panel = 'login'; }
+  if (!store.get('bb_logged', true)) panel = 'login';
+  const order = panel === 'view-order' ? ORDERS.find(o => String(o.n) === params.get('id')) || ORDERS[0] : null;
+  const addrType = params.get('addr');
+  const h1 = panel === 'login' ? t('account') : panel === 'orders' ? t('acH_orders') : panel === 'view-order' ? t('acH_order', { n: order.n }) : panel === 'edit-address' ? t('acH_addr') : panel === 'edit-account' ? t('acH_details') : t('account');
+  const cur = panel === 'view-order' ? 'orders' : panel;
+  const body = panel === 'login' ? acLogin() : (ACP[panel] || ACP.dashboard)({ order, addrType });
+  return `<div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">${t('home')}</a>${icon('right')}${panel === 'dashboard' || panel === 'login' ? `<span aria-current="page">${t('account')}</span>` : `<a href="cont.html">${t('account')}</a>${icon('right')}<span aria-current="page">${esc(h1 === t('account') ? t(AC_NAV.find(x => x[0] === cur)?.[2] || 'account') : h1)}</span>`}</nav>
+    <div class="phead"><h1>${esc(h1)}</h1><p>${t('acLead')}</p></div>
+    ${panel === 'login' ? body : `<div class="acgrid">
+      <nav class="acnav" aria-label="${t('account')}"><ul>${AC_NAV.map(([k, ic, l]) => `<li><a href="${acHref(k)}" ${k === cur ? 'aria-current="page"' : ''}>${icon(ic, 'ico--sm')}<span>${t(l)}</span></a></li>`).join('')}
+        <li class="acnav__out"><a href="${acHref('logout')}">${icon('logout', 'ico--sm')}<span>${t('acLogout')}</span></a></li></ul></nav>
+      <div class="acmain" data-acmain>${body}</div></div>`}
+  </div>`;
+}
+const orderRow = (o, short) => `<tr><td><a href="${acHref('view-order', { id: o.n })}">${short ? '#' : 'nr.'}${o.n}</a></td><td>${short ? dShort(o.d) : dLong(o.d)}</td><td><span class="ostatus">${t('acProcessing')}</span></td><td>${short ? money(o.total) : t('acFor', { p: `<b>${money(o.total)}</b>`, n: nItems(o.items.reduce((a, l) => a + l.qty, 0)) })}</td><td><a class="btn btn--ghost btn--sm" href="${acHref('view-order', { id: o.n })}">${short ? t('acDetailsBtn') : t('acView')}</a></td></tr>`;
+const ordersTable = (list, short) => `<div class="tablewrap"><table class="otable"><thead><tr><th scope="col">${t('acThN')}</th><th scope="col">${t('acThDate')}</th><th scope="col">${t('acThStatus')}</th><th scope="col">${t('acThTotal')}</th><th scope="col"><span class="sr-only">${t('acThAct')}</span></th></tr></thead><tbody>${list.map(o => orderRow(o, short)).join('')}</tbody></table></div>`;
+const addrBlock = () => `<address>${esc(ME.first + ' ' + ME.last)}<br>${esc(ME.street)}<br>${esc(ME.city)}<br>${esc(ME.county)}<br>${esc(ME.zip)}</address>`;
+const orderOpts = () => ORDERS.map(o => `<option value="${o.n}">#${o.n} · ${dShort(o.d)}</option>`).join('');
+const myCars = () => store.get('bb_cars', garage ? [garage] : []);
+const reqList = (key, empty) => { const l = store.get(key, []); return l.length ? `<ul class="reqlist">${l.map(r => `<li><span>${icon(r.type === 'offer' ? 'search' : key === 'bb_returns' ? 'ret' : 'mail', 'ico--sm')}</span><div><b>${esc(r.title)}</b><small>${esc(r.date)}${r.order ? ' · #' + esc(r.order) : ''}</small><p>${esc(r.msg)}</p></div><span class="ostatus">${t('acReqStatus')}</span></li>`).join('')}</ul>` : `<p class="acempty">${icon('info', 'ico--sm')}${t(empty)}</p>`; };
+const ACP = {
+  dashboard: () => {
+    const o = ORDERS[0], cars = myCars();
+    return `<section class="acwelcome panel"><div><small>${t('acYour')}</small><h2>${t('acHello', { n: ME.first })}</h2><p class="muted">${esc(ME.email)}</p></div></section>
+    <div class="acduo">
+      <section class="panel acgarage" aria-labelledby="acg-h"><small>${t('acGarage')}</small>${cars.length
+        ? `<h2 id="acg-h">${t('acGarageSaved')}</h2><div class="acgarage__car">${logo(cars[0].make)}<div><b>${esc(carLabel(cars[0]))}</b><small>${esc(carYears(cars[0]))}</small></div></div><a class="btn btn--primary" href="${link('categorie.html', { vehicle_type: 'wipers', vehicle_make: cars[0].make, vehicle_model: cars[0].model, vehicle_generation: cars[0].slug })}">${t('acSeeFor')}</a>`
+        : `<h2 id="acg-h">${t('acPickCar')}</h2><p class="muted">${t('acPickCarD')}</p><a class="btn btn--primary" href="${acHref('vehicles')}">${icon('plus', 'ico--sm')}${t('acAddFirst')}</a>`}</section>
+      <section class="panel acactive" aria-labelledby="aca-h"><small>${t('acActive')}</small><h2 id="aca-h">${t('acOrderN', { n: o.n })}</h2><span class="ostatus">${t('acProcessing')}</span>
+        <dl class="acdl"><div><dt>${t('acPlaced')}</dt><dd>${dShort(o.d)}</dd></div><div><dt>${t('total')}</dt><dd>${money(o.total)}</dd></div></dl>
+        <a class="btn btn--ghost" href="${acHref('view-order', { id: o.n })}">${t('acTrack')}</a></section>
+    </div>
+    <div class="actiles">
+      <a class="panel" href="${acHref('orders')}">${icon('box')}<b>${t('acOrders')}</b><span>${t('acTOrders')}</span><i class="acount">${ORDERS.length}</i></a>
+      <a class="panel" href="${acHref('vehicles')}">${icon('car')}<b>${t('acCars')}</b><span>${t('acTCars')}</span></a>
+      <a class="panel" href="${acHref('favorites')}">${icon('heart')}<b>${t('acTSaved')}</b><span>${t('acTSavedD')}</span>${wish.length ? `<i class="acount">${wish.length}</i>` : ''}</a>
+      <a class="panel" href="${acHref('requests')}">${icon('headset')}<b>${t('acTHelp')}</b><span>${t('acTHelpD')}</span></a>
+      <a class="panel" href="${acHref('view-order', { id: o.n })}">${icon('truck')}<b>${t('acTTrack')}</b><span>${t('acTTrackD')}</span></a>
+    </div>
+    <section class="panel" aria-labelledby="acr-h"><div class="achead"><h2 id="acr-h">${t('acRecent')}</h2><a class="arrowlink" href="${acHref('orders')}">${t('acSeeAll')}</a></div>${ordersTable(ORDERS.slice(0, 3), true)}</section>
+    <section aria-labelledby="acs-h"><h2 class="acsub" id="acs-h">${t('acSettings')}</h2><div class="actiles actiles--3">
+      <a class="panel" href="${acHref('edit-address')}">${icon('pin')}<b>${t('acAddr')}</b><span>${t('acAddrD')}</span></a>
+      <a class="panel" href="${acHref('edit-account')}">${icon('user')}<b>${t('acDetails')}</b><span>${t('acDetailsD')}</span></a>
+      <a class="panel" href="${acHref('returns')}">${icon('ret')}<b>${t('acRet')}</b><span>${t('acRetD')}</span></a></div></section>`;
+  },
+  orders: () => `<p class="notice">${icon('info')}<span><b>${t('acConfirmT')}</b><br>${t('acConfirmD')}</span></p><section class="panel">${ordersTable(ORDERS, false)}</section>`,
+  'view-order': ({ order: o }) => `<p class="acline">${t('acOrderLine', { n: `<b>${o.n}</b>`, d: `<b>${dLong(o.d)}</b>`, s: `<b>${t('acProcessing')}</b>` })}</p>
+    <section class="panel" aria-labelledby="aco-h"><h2 id="aco-h">${t('acOrderDetails')}</h2>
+      <div class="tablewrap"><table class="otable otable--detail"><thead><tr><th scope="col">${t('acProduct')}</th><th scope="col">${t('total')}</th></tr></thead><tbody>
+        ${o.items.map(l => { const p = byId(l.id); return `<tr><td><a href="${link('produs.html', { id: p.id })}">${esc(pname(p))}</a> <b>× ${l.qty}</b><dl class="ometa"><div><dt>${t('acCar')}:</dt><dd>${esc(l.car)}</dd></div><div><dt>${t('acYear')}:</dt><dd>${l.year}</dd></div></dl></td><td>${money(p.price * l.qty)}</td></tr>`; }).join('')}
+      </tbody><tfoot><tr><th scope="row">${t('acSub')}:</th><td>${money(o.sub)}</td></tr><tr><th scope="row">${t('acShip')}:</th><td>${o.ship ? money(o.ship) : t('free')}</td></tr><tr><th scope="row">${t('total')}:</th><td><b>${money(o.total)}</b></td></tr><tr><th scope="row">${t('acPayM')}:</th><td>${t('pCod')}</td></tr></tfoot></table></div></section>
+    <div class="acaddrs"><section class="panel"><h2>${t('acBillAddr')}</h2>${addrBlock()}<p class="muted">${esc(ME.tel)}<br>${esc(ME.email)}</p><p class="muted">${t('acCompanyNo')}</p></section></div>
+    <a class="arrowlink" href="${acHref('orders')}">${icon('left', 'ico--sm')} ${t('acBack')}</a>`,
+  vehicles: () => {
+    const cars = myCars();
+    return `<section class="panel"><h2>${t('acCars')}</h2><p class="muted">${t('acCarsLead')}</p>
+      ${cars.length ? `<ul class="accars">${cars.map((c, i) => `<li>${logo(c.make)}<div><b>${esc(carLabel(c))}</b><small>${esc(carYears(c))}</small></div><a class="btn btn--ghost btn--sm" href="${link('categorie.html', { vehicle_type: 'wipers', vehicle_make: c.make, vehicle_model: c.model, vehicle_generation: c.slug })}">${t('seeProducts')}</a><button class="iconbtn" type="button" data-rmcar="${i}" aria-label="${t('acRemoveCar')}: ${esc(carLabel(c))}">${icon('trash')}</button></li>`).join('')}</ul>` : ''}
+    </section>
+    <form class="panel" data-carform novalidate aria-labelledby="acc-h"><h2 id="acc-h">${t('acAddCar')}</h2>
+      <div class="grid3 grid3--3">
+        <div class="field"><label for="ac-make">${t('acMake')}</label><select class="select" id="ac-make" required><option value="">${t('acMakePh')}</option>${D.brands.map(b => `<option>${esc(b.n)}</option>`).join('')}</select><span class="ferr" id="ac-make-e" hidden>${t('ctFill')}</span></div>
+        <div class="field"><label for="ac-model">${t('acModel')}</label><select class="select" id="ac-model" required disabled><option value="">${t('acModelPh')}</option></select><span class="ferr" id="ac-model-e" hidden>${t('ctFill')}</span></div>
+        <div class="field"><label for="ac-gen">${t('acGen')}</label><select class="select" id="ac-gen" disabled><option value="">${t('acGenPh')}</option></select></div>
+      </div>
+      <button class="btn btn--primary" type="submit">${t('acSaveCar')}</button></form>`;
+  },
+  favorites: () => {
+    const list = wish.map(byId).filter(Boolean);
+    return `<section class="panel"><h2>${t('acFavs')}</h2><p class="muted">${t('acFavLead')}</p>
+      ${list.length ? `<div class="grid acfavs">${list.map(p => card(p, { car: garage })).join('')}</div>` : `<p class="acempty">${icon('heart', 'ico--sm')}${t('acFavEmpty')}</p>`}</section>
+    <form class="panel" action="magazin.html" aria-labelledby="acf-h"><h2 id="acf-h">${t('acFavAdd')}</h2>
+      <div class="acsearch"><label class="sr-only" for="ac-fq">${t('acFavPh')}</label><input class="input" id="ac-fq" name="q" placeholder="${t('acFavPh')}"><button class="btn btn--primary" type="submit">${icon('search', 'ico--sm')}${t('acFavSearch')}</button></div></form>`;
+  },
+  'edit-address': ({ addrType }) => addrType ? `<form class="panel" data-addrform novalidate><h2>${t(addrType === 'livrare' ? 'acShipAddr' : 'acBillAddr')}</h2>
+      ${addrFields('a_', ME, addrType === 'livrare' ? {} : { contact: true, company: true })}
+      <button class="btn btn--primary" type="submit">${t('acSaveAddr')}</button></form>`
+    : `<p class="muted">${t('acAddrLead')}</p><div class="acaddrs">${[['facturare', 'acBillAddr'], ['livrare', 'acShipAddr']].map(([k, l]) => `<section class="panel"><div class="achead"><h2>${t(l)}</h2><a class="btn btn--ghost btn--sm" href="${acHref('edit-address', { addr: k })}">${t('acEdit')}</a></div>${addrBlock()}<p class="muted">${t('acCompanyNo')}</p></section>`).join('')}</div>`,
+  returns: () => `<section class="panel"><h2>${t('acRet')}</h2><p class="muted">${t('acReqLead')}</p>${reqList('bb_returns', 'acRetEmpty')}</section>
+    <form class="panel" data-reqlist="bb_returns" novalidate aria-labelledby="acrn-h"><h2 id="acrn-h">${t('acNew')}</h2>
+      <div class="field"><label for="ar-order">${t('acOrderSel')}</label><select class="select" id="ar-order" name="order" required><option value="">${t('acOrderPh')}</option>${orderOpts()}</select><span class="ferr" id="ar-order-e" hidden>${t('ctFill')}</span></div>
+      <div class="field"><label for="ar-msg">${t('acMsg')}</label><textarea class="input" id="ar-msg" name="msg" rows="4"></textarea></div>
+      <p class="fhelp">${t('acRetNote')}</p><button class="btn btn--primary" type="submit">${t('acSendReq')}</button></form>`,
+  requests: () => `<section class="panel"><h2>${t('acReq')}</h2><p class="muted">${t('acReqLead')}</p>${reqList('bb_requests', 'acReqEmpty')}</section>
+    <form class="panel" data-reqlist="bb_requests" novalidate aria-labelledby="acqn-h"><h2 id="acqn-h">${t('acNew')}</h2>
+      <div class="grid3"><div class="field"><label for="aq-type">${t('acReqType')}</label><select class="select" id="aq-type" name="type"><option value="support">${t('acReqSupport')}</option><option value="offer">${t('acReqOffer')}</option></select></div>
+      <div class="field"><label for="aq-order">${t('acOrderSelOpt')}</label><select class="select" id="aq-order" name="order"><option value="">${t('acOrderPh')}</option>${orderOpts()}</select></div></div>
+      <div class="field"><label for="aq-msg">${t('acMsg')}</label><textarea class="input" id="aq-msg" name="msg" rows="4"></textarea></div>
+      <p class="fhelp">${t('acReqNote')}</p><button class="btn btn--primary" type="submit">${t('acSendReq')}</button></form>`,
+  'edit-account': () => {
+    const req = '<span class="req" aria-hidden="true">*</span>';
+    const f = (id, label, v, attrs = '', help = '') => `<div class="field"><label for="${id}">${label} ${req}</label><input class="input" id="${id}" required value="${esc(v)}" ${attrs} ${help ? `aria-describedby="${id}-h"` : ''}>${help ? `<span class="fhelp" id="${id}-h">${help}</span>` : ''}<span class="ferr" id="${id}-e" hidden>${t('ctFill')}</span></div>`;
+    const pw = (id, label) => `<div class="field span2"><label for="${id}">${label}</label><input class="input" id="${id}" type="password" autocomplete="${id === 'ae-pw0' ? 'current-password' : 'new-password'}"></div>`;
+    return `<form class="panel" data-accform novalidate><div class="grid3">
+      ${f('ae-first', t('coFirst'), ME.first, 'autocomplete="given-name"')}${f('ae-last', t('coLast'), ME.last, 'autocomplete="family-name"')}
+      <div class="span2">${f('ae-disp', t('acDisplay'), ME.first + ' ' + ME.last, '', t('acDisplayHelp'))}</div>
+      <div class="span2">${f('ae-email', t('coEmail'), ME.email, 'type="email" autocomplete="email"')}</div></div>
+      <fieldset class="acpw"><legend>${t('acPwd')}</legend><div class="grid3">${pw('ae-pw0', t('acPwdCur'))}${pw('ae-pw1', t('acPwdNew'))}${pw('ae-pw2', t('acPwdNew2'))}</div></fieldset>
+      <button class="btn btn--primary" type="submit">${t('acSave')}</button></form>`;
+  },
+};
+function acLogin() {
+  return `<div class="aclogin">
+    <form class="panel" data-login novalidate aria-labelledby="acl-h"><h2 id="acl-h">${t('acLogin')}</h2>
+      <div class="field"><label for="al-user">${t('acUser')} <span class="req" aria-hidden="true">*</span></label><input class="input" id="al-user" autocomplete="username" required><span class="ferr" id="al-user-e" hidden>${t('ctFill')}</span></div>
+      <div class="field"><label for="al-pass">${t('acPass')} <span class="req" aria-hidden="true">*</span></label><input class="input" id="al-pass" type="password" autocomplete="current-password" required><span class="ferr" id="al-pass-e" hidden>${t('ctFill')}</span></div>
+      <label class="check"><input type="checkbox"><span>${t('acRemember')}</span></label>
+      <button class="btn btn--primary btn--lg" type="submit">${t('acLoginBtn')}</button>
+      <a class="link" href="#acl-h">${t('acLost')}</a>
+      <p class="fhelp">${t('acDemoLogin')}</p></form>
+    <form class="panel" data-login novalidate aria-labelledby="acr2-h"><h2 id="acr2-h">${t('acRegister')}</h2>
+      <div class="field"><label for="ar-email">${t('acRegEmail')} <span class="req" aria-hidden="true">*</span></label><input class="input" id="ar-email" type="email" autocomplete="email" required><span class="ferr" id="ar-email-e" hidden>${t('ctFill')}</span></div>
+      <p class="muted">${t('acRegNote')}</p>
+      <p class="muted">${t('acRegPriv', { p: `<a class="link" href="#">${t('acPriv')}</a>` })}</p>
+      <button class="btn btn--ghost btn--lg" type="submit">${t('acRegBtn')}</button></form>
+  </div>`;
+}
+function bindAccount() {
+  const main = qs('#main');
+  main.addEventListener('submit', e => {
+    const f = e.target;
+    if (f.matches('[data-login]')) { e.preventDefault(); if (!validate(f)) return; store.set('bb_logged', true); location.href = 'cont.html'; }
+    else if (f.matches('[data-accform]')) { e.preventDefault(); if (validate(f)) toast(t('acSaved')); }
+    else if (f.matches('[data-addrform]')) { e.preventDefault(); if (validate(f)) toast(t('acAddrSaved')); }
+    else if (f.matches('[data-reqlist]')) {
+      e.preventDefault(); if (!validate(f)) return;
+      const key = f.dataset.reqlist, ty = f.elements.type ? f.elements.type.value : 'return';
+      const title = key === 'bb_returns' ? t('acRet') : ty === 'offer' ? t('acReqOffer') : t('acReqSupport');
+      store.set(key, [{ type: ty, title, order: f.elements.order.value, msg: f.elements.msg.value.trim(), date: dShort(new Date().toISOString().slice(0, 10)) }, ...store.get(key, [])]);
+      toast(t('acReqSent')); location.reload();
+    }
+    else if (f.matches('[data-carform]')) {
+      e.preventDefault(); if (!validate(f)) return;
+      const make = qs('#ac-make').value, model = qs('#ac-model').value, slug = qs('#ac-gen').value;
+      const g = slug ? findGen(make, model, slug) : null, [ya, yb] = modelYears(make, model);
+      const car = { make, model, gen: g ? g.name : null, slug: g ? g.slug : null, from: g ? g.from : ya, to: g ? g.to : (yb >= YEAR_NOW ? null : yb), type: 'wipers' };
+      store.set('bb_cars', [car, ...myCars().filter(c => carLabel(c) !== carLabel(car))]); saveGarage(car); toast(t('acCarSaved'), 'car'); location.reload();
+    }
+  });
+  const pj = qs('[data-pj]'); pj && pj.addEventListener('change', () => { qs('[data-company]').hidden = !pj.checked; });
+  const mk = qs('#ac-make'), md = qs('#ac-model'), gn = qs('#ac-gen');
+  if (mk) {
+    mk.addEventListener('change', () => { const ms = mk.value ? modelsFor(mk.value, 'wipers') : []; md.innerHTML = `<option value="">${t('acModelPh')}</option>` + ms.map(m => `<option>${esc(m)}</option>`).join(''); md.disabled = !ms.length; gn.innerHTML = `<option value="">${t('acGenPh')}</option>`; gn.disabled = true; });
+    md.addEventListener('change', () => { const gs = D.gens[mk.value + '|' + md.value] || []; gn.innerHTML = `<option value="">${gs.length ? t('acGenPh') : t('acNoGen')}</option>` + gs.map(g => `<option value="${esc(g.slug)}">${esc(g.name)} (${yearsLabel(g.from, g.to)})</option>`).join(''); gn.disabled = !gs.length; });
+  }
+  main.addEventListener('click', e => { const b = e.target.closest('[data-rmcar]'); if (!b) return; const l = myCars(); l.splice(+b.dataset.rmcar, 1); store.set('bb_cars', l); location.reload(); });
+}
+
 /* ======================================================================
    boot
    ====================================================================== */
-const PAGES = { home: [pageHome, bindHome], category: [pageCategory, bindCategory], masini: [pageMasini, bindMasini], product: [pageProduct, bindProduct], cart: [pageCart, bindCart], checkout: [pageCheckout, bindCheckout] };
+const PAGES = { home: [pageHome, bindHome], category: [pageCategory, bindCategory], shop: [pageCategory, bindCategory], masini: [pageMasini, bindMasini], product: [pageProduct, bindProduct], cart: [pageCart, bindCart], checkout: [pageCheckout, bindCheckout], contact: [pageContact, bindContact], account: [pageAccount, bindAccount] };
 const [render, bind] = PAGES[PAGE] || PAGES.home;
 const app = qs('#app');
 app.innerHTML = header() + `<main id="main" tabindex="-1">${render()}</main>` + footer();

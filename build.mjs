@@ -24,6 +24,15 @@ const PAGES = [
   { file: 'cos.html', page: 'cart',
     ro: ['Coșul meu – Bonbila Auto', 'Coșul de cumpărături.'],
     de: ['Warenkorb – Bonbila Auto', 'Ihr Warenkorb.'] },
+  { file: 'magazin.html', page: 'shop',
+    ro: ['Magazin – Bonbila Auto', 'Toate produsele Bonbila Auto: becuri auto și ștergătoare dedicate.'],
+    de: ['Shop – Bonbila Auto', 'Alle Produkte von Bonbila Auto: Autolampen und fahrzeugspezifische Wischer.'] },
+  { file: 'contact.html', page: 'contact',
+    ro: ['Contact – Bonbila Auto', 'Telefon, email, WhatsApp, program și sediul Bonbila Auto din Vladimirescu, Arad.'],
+    de: ['Kontakt – Bonbila Auto', 'Telefon, E-Mail, WhatsApp, Öffnungszeiten und Firmensitz von Bonbila Auto in Vladimirescu, Arad.'] },
+  { file: 'cont.html', page: 'account',
+    ro: ['Contul meu – Bonbila Auto', 'Comenzi, mașini salvate, favorite, adrese, retururi și cereri.'],
+    de: ['Mein Konto – Bonbila Auto', 'Bestellungen, gespeicherte Fahrzeuge, Merkliste, Adressen, Rücksendungen und Anfragen.'] },
   { file: 'checkout.html', page: 'checkout',
     ro: ['Finalizare comandă – Bonbila Auto', 'Date de livrare și plată.'],
     de: ['Kasse – Bonbila Auto', 'Liefer- und Zahlungsdaten.'] },
@@ -34,29 +43,28 @@ const NOSCRIPT = {
   de: 'Für diesen Prototyp wird JavaScript benötigt. Auf der WordPress-Seite funktionieren dieselben Komponenten auch ohne.',
 };
 
-// v2 homepage only: pick light or dark before the first paint (?tema=zi|light or noapte|dark, else the visitor's last choice)
-const THEME = `<script>(function(){var k='bb_tema',q=new URLSearchParams(location.search).get('tema'),v=q?(q==='zi'||q==='light'?'light':'dark'):null;try{if(v)localStorage.setItem(k,v);else v=localStorage.getItem(k)}catch(e){}if(v==='light')document.documentElement.dataset.theme='light'})()</script>`;
+// v2 is light ("LED day") on every page since the client round of Dec 2026; the hero and the light simulator stay night
 const shell = (p, lang, v2 = false) => {
   const r = (v2 ? '../' : '') + (lang === 'de' ? '../' : '');
   const dir = v2 ? 'v2/' : '';
   const [title, desc] = p[lang];
   const fonts = v2 ? ['archivo-latin-wdth-wght.woff2'] : ['outfit-latin-wght-normal.woff2', 'barlow-latin-400-normal.woff2'];
   return `<!doctype html>
-<html lang="${lang}" data-root="${r}"${v2 ? ' data-v="2"' : ''}>
+<html lang="${lang}" data-root="${r}"${v2 ? ' data-v="2" data-theme="light"' : ''}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${title}</title>
 <meta name="description" content="${desc}">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="${v2 ? '#000000' : '#0E1422'}">
+<meta name="theme-color" content="${v2 ? (p.page === 'home' ? '#04050A' : '#F3F4F8') : '#0E1422'}">
 <meta name="format-detection" content="telephone=no">
 <link rel="alternate" hreflang="ro" href="${BASE}${dir}${p.file}">
 <link rel="alternate" hreflang="de" href="${BASE}${dir}de/${p.file}">
 <link rel="icon" type="image/png" href="${r}assets/img/favicon.png">
 <link rel="apple-touch-icon" href="${r}assets/img/apple-touch-icon.png">
 ${fonts.map(f => `<link rel="preload" href="${r}assets/fonts/${f}" as="font" type="font/woff2" crossorigin>`).join('\n')}
-${v2 && p.page === 'home' ? THEME + '\n' : ''}<link rel="stylesheet" href="${r}assets/css/${v2 ? 'v2' : 'style'}.css">
+<link rel="stylesheet" href="${r}assets/css/${v2 ? 'v2' : 'style'}.css">
 <script src="${r}assets/js/data.js" defer></script>
 <script src="${r}assets/js/i18n.js" defer></script>
 <script src="${r}assets/js/app.js" defer></script>

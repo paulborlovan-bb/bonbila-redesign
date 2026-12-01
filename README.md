@@ -10,30 +10,41 @@ It keeps Bonbila's logo, layout and backend components. Only the design of those
 **Floating menu:** the header is a dark capsule that floats above the page and stays on top while scrolling. On desktop, "Becuri auto" and "Ștergătoare" open floating menu panels (by socket, technology, brand, maker, and the saved car), and search opens as a floating panel with frequent searches. On phones, the menu opens as a floating night card with the two categories, the saved car, sockets and links, and the bottom bars (Filters/Sort, Add to cart, Checkout) float as capsules too. In Elementor this maps to a sticky header with a Mega Menu widget; the panels use the same night colours as the header.
 
 **Version 2, "LED night" (second design option):** the same pages, data, finder, filters, cart and checkout, in a dark look modelled on the two fintech dashboards Paul sent (FluX and Nexora on Behance): near-black pages lit like a pair of headlights: cool LED blue on one side and warm Bonbila yellow on the other (instead of the references' violet), so the brand colour stays in charge. The two lights meet in the hero glow, the dashboard edge, the light-simulator window, the parts-on-request banner and the "Bonbila" wordmark; bulb cards and step numbers are yellow, wiper and maker cards blue. Glass panels with a thin light edge, pill buttons and big quiet headlines. Yellow is also the colour of the logo, the main buttons and the dot in the headline; green marks "fits" and "in stock". One typeface, Archivo, at normal width (headlines at weight 500), plus JetBrains Mono only for codes people copy (SKU, VIN). Both fonts are self-hosted under the SIL Open Font License. The homepage reads like a product dashboard:
-- **Hero:** a centred headline over a soft blue glow and grid, then one wide glass "dashboard" holding a large wiper finder: maker logos, then make and model, and a big "Alege mașina" button. Wipers only, no bulb tab (client feedback, round of 2026-11-16: no saved-car card, bigger filter, no "Becuri" tab). Behind the buttons a faint side outline of a car is drawn in once on load (LED blue at the back, a yellow headlight at the front), parked behind the finder; on phones it sits in its own gap above the finder.
-- **Sunshade banner ("Soarele rămâne afară."), right under the hero:** a container-width yellow banner for Bonbila's own windshield sunshade, their invention, drawn after their product photos and sketches: a silver cover laid on the outside of the windshield, straps closed inside the front doors, wipers lowered on top. When the drawing scrolls into view it plays the fitting: the windshield glows hot in the sun, the wipers lift, the cover unrolls, the straps go into the doors (with a round detail from their strap sketch), the wipers come down and the sun glints off the cover. Three steps under the drawing ("Întinzi parasolarul pe parbriz", "Prinzi chingile în mașină", "Lași ștergătoarele peste el") follow along and can be clicked; a round button plays it again. With reduced motion the finished state shows. Copy: "Nou" and "Inventat de Bonbila" tags, headline, lead, three chips (stops the sun before the glass, fastened from inside through the doors, stays put with the car locked) and a dark "Vezi parasolarul" button. The chips and the button target are to confirm with Bonbila; for now the button shows a "coming soon" note.
-- **Ticker:** two slow rows of cards, one per socket, technology and wiper length (no car makers), each with "from" price and product count, each opening the catalogue already filtered (new `len1` URL filter for wiper length). Paused on hover and focus, static with reduced motion.
-- **Categories:** a bento grid of four lit tiles (wipers tall, LED, halogen, parts on request wide) with key specs as chips.
-- **Light simulator:** a window with Halogen / Xenon / LED presets and a 2700–6700 K slider that changes the headlight beam and links to the matching bulbs.
-- **How it works** next to a night photo with a glass "Compatibil" card, the car-brand wall, guides, a "parts on request" banner with a 3-step strip and the VIN form, and a large "Bonbila" wordmark above the footer.
+- **Hero (round 3):** black down to the filter: the night car photo from the redesign site on the right, a short headline on one line on desktop ("Piesa potrivită. Din prima.") and a one-line lead; the wiper finder card starts inside the black and continues on the white page, so headline, lead and filter fit in the first screen on desktop and the filter starts high on phones.
+- **Sunshade banner ("Soarele rămâne afară."), right under the hero:** a container-width yellow banner for Bonbila's own windshield sunshade, their invention, drawn after their product photos and sketches. When the drawing scrolls into view it plays the fitting (cover unrolls, straps go into the doors, wipers come down); three clickable steps follow along and a round button plays it again. With reduced motion the finished state shows. The button target is still to confirm with Bonbila.
+- **Categories:** a three-tile bento (wipers tall, LED, halogen) on white; the wiper tile has no length chips and the blades sit above the button.
+- **Parts on request:** its own section right after the bento (out of the bento), with the 3-step strip and the VIN form.
+- **Popular products + makers:** "Produse populare" (four products and "Vezi toate produsele", as on the WP home) and the OSRAM / PHILIPS / BOSCH / HELLA strip, which opens the shop search.
+- **Light simulator** on a black band: Halogen / Xenon / LED presets and a 2700–6700 K slider that changes the headlight beam and links to the matching bulbs.
+- **How it works** (three steps, no photo), the car-brand wall, guides and a large "Bonbila" wordmark above the footer. The ticker and the night-photo card were removed (client feedback, round 3).
 
 Earlier v2 rounds ("Bold", then a calmer pass) are in git history (commits c8b7fbb and 0c6ed11) if Bonbila wants to compare. The v2 home before the 2026-11-16 client round (saved-car card, maker names, "most searched" table, mega menus) is commit d515d25.
 
-**v2 home only, for now:** the menu shows plain links (Becuri auto, Ștergătoare, Piese la cerere, Ghiduri) without drop-down panels, and there is a **light mode**: the sun/moon button in the header (on phones, "Mod luminos" at the bottom of the menu) switches day and night with a short cross-fade and remembers the choice. Links can force it: `?tema=zi` for light, `?tema=noapte` for dark. In light mode the page is a cool off-white (#F3F4F8) with white glass panels and the same blue and yellow headlights, a little softer; the header capsule, the light simulator's road, the night photo card, the parts-on-request banner and the footer stay night. The other v2 pages keep the mega menus and stay dark until the client signs off on the home.
+**Round 3 (2026-12-01): all pages, light mode only.** v2 is now light on every page (the sun/moon switch and `?tema=` are gone; old `?tema=zi` links still open the same light page). Night pieces: the home hero and top bar, the light-simulator band, the header capsule, the menu drawer, the phone action bars and the footer. The menu shows plain links on every v2 page (Becuri auto, Ștergătoare, Piese la cerere, Ghiduri, Contact) and a WhatsApp button sits bottom right on every page (raised above the phone action bars). Page structure follows redesign.bonbila.ro (the new WordPress site; bonbila.ro is the old one):
+- **Magazin** (`magazin.html`, WP `/magazin/`): all products, "Afișez 1–16 din N rezultate", default sort, 16 per page with pages 1, 2, 3. Search results use the same page (`magazin.html?q=`, WP `?s=`): "Rezultatele căutării: „…”", sort by relevance. The header search goes there.
+- **Ștergătoare** (`categorie.html?vehicle_type=wipers`, WP `/categorie-produs/stergatoare/`): "Alege tipul de prindere" icon tiles, then Producător, Lungime 1 and Lungime 2 filters. Bulbs keep socket/technology/price filters.
+- **Product:** brand and "Cod produs", stock, price, three ticks, fit check, buy row, free-shipping note, three badges, then tabs Descriere / Specificații tehnice / Livrare și retur.
+- **Cart** with an empty state ("Coșul tău este gol acum!", back to the shop). **Checkout** in WooCommerce order: billing details (name, country, street, apartment, city, county, postcode, phone, email, optional company with CUI and Reg. Com.), "Livrezi la o altă adresă?", order notes, delivery, payment (cash on delivery, card, bank transfer for companies), "Comanda ta" summary.
+- **Contact** (`contact.html`): form, quick contact with WhatsApp, opening hours, address with map link, three FAQ links and a parts-on-request call to action.
+- **Contul meu** (`cont.html?panel=`): dashboard, orders, view order (`&id=`), my cars, favourites, addresses (`edit-address`, `&addr=facturare|livrare`), returns, requests, account details, log out (shows the login and register forms). Demo data only: placeholder customer "Andrei Popescu" and orders built from the catalogue; nothing from real customers.
+- **Cars:** on phones the generation list shows one car per row.
 
-The footer of both versions has a "Varianta de design: Clasic | Modern" switch (DE: "Klassisch | Modern"). Technically, `build.mjs` writes the v2 pages to `/v2/` and `/v2/de/` (`<html data-v="2">`), and generates `assets/css/v2.css` from `style.css` (dark token mapping) plus `assets/css/v2-bold.css`. So edit those two files, not `v2.css`. In `app.js`, only the homepage branches (`pageHomeV2()` with `HERO_CAR` and `sunScene()`, `bindBeam()`, `bindSun()`, `bindTheme()`, and `finderHome({ big: true })`); every other page is shared. Light mode lives in a `[data-theme=light]` block at the end of `v2-bold.css`; `build.mjs` adds a tiny script to the v2 home `<head>` that picks the theme before the first paint.
+The footer of both versions has a "Varianta de design: Clasic | Modern" switch (DE: "Klassisch | Modern"). Technically, `build.mjs` writes the v2 pages to `/v2/` and `/v2/de/` (`<html data-v="2">`), and generates `assets/css/v2.css` from `style.css` (dark token mapping) plus `assets/css/v2-bold.css`. So edit those two files, not `v2.css`. In `app.js`, only the homepage branches (`pageHomeV2()` with `sunScene()`, `bindBeam()`, `bindSun()` and `finderHome({ big: true })`); every other page is shared. New in round 3: `pageContact()`, `pageAccount()` with the `ACP` panel renderers, `mountGrid()`, `addrFields()` and a generic `validate(form)`; `FREE_SHIP = 500` and `SHIP_COST = 15`. Light mode lives in the `[data-theme=light]` block of `v2-bold.css`; `build.mjs` writes `data-theme="light"` on every v2 page.
 
 **Live:** https://paulborlovan-bb.github.io/bonbila-redesign/ · German: https://paulborlovan-bb.github.io/bonbila-redesign/de/
-**Live, version 2 (LED night):** https://paulborlovan-bb.github.io/bonbila-redesign/v2/ · German: https://paulborlovan-bb.github.io/bonbila-redesign/v2/de/
+**Live, version 2 (light, the one the client picked):** https://paulborlovan-bb.github.io/bonbila-redesign/v2/ · German: https://paulborlovan-bb.github.io/bonbila-redesign/v2/de/
 
 | Page | Romanian | German | Matches on the WP site |
 |---|---|---|---|
 | Home + vehicle finder | `index.html` | `de/index.html` | home (Elementor) |
-| Catalogue / search | `categorie.html` | `de/categorie.html` | `/categorie-produs/stergatoare/`, `/categorie-produs/becuri/`, `?s=` |
+| Shop / search | `magazin.html` | `de/magazin.html` | `/magazin/`, `?s=` |
+| Category | `categorie.html` | `de/categorie.html` | `/categorie-produs/stergatoare/`, `/becuri-auto/` |
 | Generation picker | `masini.html` | `de/masini.html` | `/masini/?vehicle_make=&vehicle_model=&vehicle_type=` |
 | Product | `produs.html?id=2172` | `de/produs.html?id=2172` | single product (`.bb-product`) |
 | Cart | `cos.html` | `de/cos.html` | cart (`.bb-cart-*`) |
 | Checkout | `checkout.html` | `de/checkout.html` | checkout |
+| Contact | `contact.html` | `de/contact.html` | `/contact/` |
+| My account | `cont.html?panel=…` | `de/cont.html?panel=…` | `/contul-meu/` and its endpoints |
 
 Demo cars with generation photos: Ford Kuga, Dacia Logan / Duster / Sandero, VW Golf / Passat, Skoda Octavia, BMW 3 Series, Renault Clio, Toyota Corolla, Mercedes-Benz C-Class, Audi A4, Opel Astra, Hyundai Tucson.
 Every other make or model still works and falls back to "all generations".
@@ -90,18 +101,20 @@ Every other make or model still works and falls back to "all generations".
 ## Open questions for Bonbila
 
 1. **German prices:** the prototype shows € at a demo rate (1 € = 5,09 lei). Should DE show lei, or real € via WooCommerce multi-currency?
-2. **Free shipping threshold** (placeholder 200 lei) and **courier price** (placeholder 19,99 lei).
+2. **Free shipping threshold** (placeholder 500 lei) and **courier price** (placeholder 15 lei); payment methods (cash on delivery, card, bank transfer for companies) are assumed, because the staging cart was empty.
 3. **Delivery options:** courier, easybox/locker and personal pickup in Vladimirescu. Which couriers?
 4. Wiper **mount types** on the demo products are illustrative. Real values come from `bbw_prindere`.
 5. Many product names have no diacritics ("Stergatoare"). We suggest fixing them in WooCommerce.
 6. Found on the preview site: `/product-category/stergatoare/` redirects to a single product, and the `/masini/` heading has very low contrast.
-7. Next round: Despre noi, Ghiduri/Blog article, Contact, Contul meu, Favorite.
+7. Still to come: Despre noi, Ghiduri/Blog article, legal pages (not on redesign.bonbila.ro yet). "Piese la cerere" and "Ghiduri" are "#" on staging, so they point to the home sections.
+8. Hero photo: the night car photo from the redesign site's own hero; confirm or send another.
+9. The WP product ticks are the same on every product ("Lumina clara" on wipers too); the prototype shows bulb or wiper ticks by type.
 
 ## Run locally
 
 ```bash
 node serve.mjs 8782      # http://127.0.0.1:8782/
-node build.mjs           # regenerates the 12 HTML shells (RO root + /de/)
+node build.mjs           # regenerates the 36 HTML shells (9 pages, RO + DE, v1 + v2) and assets/css/v2.css
 ```
 
 `assets/js/data.js` holds a snapshot of products, prices and vehicles from the preview store (Store API) and the theme's vehicle list. `assets/js/i18n.js` holds all RO and DE texts, and `assets/js/app.js` holds the components.
