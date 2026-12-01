@@ -593,3 +593,7 @@ h3,h4{font-stretch:100%;font-weight:500;letter-spacing:-.015em}
 [data-theme=light] .footer{position:relative;isolation:isolate;padding-top:calc(var(--seam) - 40px)}
 [data-theme=light] .footer::before{top:0;background:linear-gradient(0deg,var(--day-stops))}
 [data-theme=light] .footer::after{content:none}
+
+/* mount pictures (black drawings) sit on the silver studio panel on night pages */
+.mountgrid,.mspec,.mounts{--mpic:var(--studio)}
+.mzoom{background:var(--surface);border-color:var(--line-2);box-shadow:0 30px 60px -20px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.04)}

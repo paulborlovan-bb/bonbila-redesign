@@ -72,14 +72,12 @@ const P = {
   doc: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>', sparkle: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
 };
 const icon = (n, cls = '') => `<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${P[n] || ''}</svg>`;
-const MOUNTS = {
-  hook: '<path d="M3 21h22a6 6 0 0 0 0-12H15"/><path d="M31 21h10"/>',
-  push: '<rect x="5" y="9" width="34" height="12" rx="4"/><circle cx="22" cy="15" r="3.2"/>',
-  side: '<path d="M3 15h22"/><rect x="25" y="8" width="15" height="14" rx="3.5"/><circle cx="19" cy="15" r="2.6"/>',
-  top: '<rect x="6" y="13" width="32" height="10" rx="3"/><path d="M13 13V7h18v6"/>',
-  pinch: '<path d="M4 21h36M9 21V11l6.5 4 6.5-4 6.5 4 6.5-4v10"/>',
-  bayonet: '<path d="M3 15h29"/><path d="M33 8v14M38 10.5v9"/>',
-};
+/* wiper mount types = the client's own pictures (bbw_prindere on redesign.bonbila.ro), in their order; files in assets/img/prinderi/.
+   Small tiles, the picture grows on hover or keyboard focus (.mzoom) */
+const MOUNTS = Object.freeze(['prindere-1', 'prindere-16', 'prindere-3', 'prindere-6', 'prindere-7', 'prindere-10', 'prindere-12', 'prindere-8', 'prindere-4', 'prindere-9', 'prindere-17', 'prindere-13', 'prindere-15', 'prindere-14', 'prindere-2', 'prindere-5']);
+const mountName = v => `${t('mountN')} ${String(v).replace('prindere-', '')}`;
+const mountImg = (v, lazy = true) => `<img src="${img('prinderi/' + v + '.webp')}" alt="" width="400" height="400" ${lazy ? 'loading="lazy" ' : ''}decoding="async">`;
+const mountZoom = (v, n) => `<span class="mzoom" aria-hidden="true"><span class="mzoom__pic">${mountImg(v)}</span><b>${mountName(v)}</b>${n == null ? '' : `<small>${nprod(n)}</small>`}</span>`;
 
 /* ---------- state ---------- */
 let cart = store.get('bb_cart', null);
@@ -1128,19 +1126,19 @@ function filtered(list) {
   if (s === 'asc') out.sort((a, b) => a.price - b.price); else if (s === 'desc') out.sort((a, b) => b.price - a.price); else if (s === 'name') out.sort((a, b) => pname(a).localeCompare(pname(b)));
   return out;
 }
-const valLabel = (k, v) => k === 'mount' ? t('m_' + v) : k === 'light' ? t('l_' + v) : k === 'qty' ? String(v).replace('buc.', t('piece')) : v;
+const valLabel = (k, v) => k === 'mount' ? mountName(v) : k === 'light' ? t('l_' + v) : k === 'qty' ? String(v).replace('buc.', t('piece')) : v;
 function filtersHTML(idp) {
   const base = baseList(), defs = FILTERS[CS.type] || [];
   const groups = defs.map(([k, label, get, kind], gi) => {
     const counts = new Map(); base.forEach(p => { const v = get(p); if (v) counts.set(v, (counts.get(v) || 0) + 1); });
     let vals = [...counts.keys()];
-    if (k === 'mount') vals = Object.keys(MOUNTS);
-    vals.sort((a, b) => (parseFloat(a) || 0) - (parseFloat(b) || 0) || String(a).localeCompare(String(b)));
+    if (k === 'mount') vals = [...MOUNTS];
+    if (k !== 'mount') vals.sort((a, b) => (parseFloat(a) || 0) - (parseFloat(b) || 0) || String(a).localeCompare(String(b)));
     if (!vals.length || kind === 'hidden') return '';
     const on = CS.sel[k] || new Set();
     let body;
     if (kind === 'chips') body = `<div class="fchips">${vals.map(v => `<button type="button" class="chip chip--plain" data-f="${k}" data-v="${esc(v)}" aria-pressed="${on.has(v)}">${esc(valLabel(k, v))}</button>`).join('')}</div>`;
-    else if (kind === 'mounts') body = `<div class="mounts">${vals.map(v => `<label class="mount"><input type="checkbox" data-f="${k}" value="${v}" ${on.has(v) ? 'checked' : ''} ${counts.get(v) ? '' : 'disabled'}><svg viewBox="0 0 44 30" aria-hidden="true">${MOUNTS[v]}</svg>${t('m_' + v)}</label>`).join('')}</div>`;
+    else if (kind === 'mounts') body = `<div class="mounts">${vals.map(v => `<label class="mount"><input type="checkbox" data-f="${k}" value="${v}" ${on.has(v) ? 'checked' : ''} ${counts.get(v) ? '' : 'disabled'}><span class="mount__pic">${mountImg(v)}</span>${mountName(v)}</label>`).join('')}</div>`;
     else body = vals.map(v => `<label class="check"><input type="checkbox" data-f="${k}" value="${esc(v)}" ${on.has(v) ? 'checked' : ''}>${esc(valLabel(k, v))}<span class="count">${counts.get(v)}</span></label>`).join('');
     return `<details class="fgroup" ${gi < 3 || on.size ? 'open' : ''}><summary>${t(label)}${on.size ? `<span class="sel">${on.size}</span>` : ''}${icon('down')}</summary><div class="fgroup__body">${body}</div></details>`;
   }).join('');
@@ -1172,8 +1170,8 @@ function vbarHTML() {
 function mountGrid() {
   const base = baseList(), on = CS.sel.mount || new Set();
   const counts = {}; base.forEach(p => { counts[p.attrs.mount] = (counts[p.attrs.mount] || 0) + 1; });
-  return `<section class="mountgrid" aria-labelledby="mg-h"><h2 id="mg-h">${t('mountPick')}</h2>
-    <div class="mountgrid__g">${Object.keys(MOUNTS).map(v => `<button type="button" class="mtile" data-mount="${v}" aria-pressed="${on.has(v)}" ${counts[v] ? '' : 'disabled'}><svg viewBox="0 0 44 30" aria-hidden="true">${MOUNTS[v]}</svg><b>${t('m_' + v)}</b><small>${counts[v] ? nprod(counts[v]) : '0'}</small></button>`).join('')}</div></section>`;
+  return `<section class="mountgrid" aria-labelledby="mg-h"><div class="mountgrid__head"><h2 id="mg-h">${t('mountPick')}</h2><p>${t('mountHint')}</p></div>
+    <div class="mountgrid__g">${MOUNTS.map(v => `<button type="button" class="mtile" data-mount="${v}" aria-pressed="${on.has(v)}" aria-label="${mountName(v)}, ${nprod(counts[v] || 0)}" ${counts[v] ? '' : 'disabled'}><span class="mtile__pic">${mountImg(v, false)}</span>${mountZoom(v, counts[v] || 0)}</button>`).join('')}</div></section>`;
 }
 function pageCategory() {
   CS = catState();
@@ -1340,7 +1338,7 @@ function pageProduct() {
   else fit = `<div class="fitbox">${icon('car', 'ico--lg')}<div><b>${t('fitAsk')}</b><small>${t('fitAskD')}</small></div><button class="btn btn--dark btn--sm" type="button" data-pickcar>${t('check')}</button></div>`;
   const A = p.attrs;
   const specs = p.type === 'wipers'
-    ? [['spMaker', p.brand], ['spModel', A.model], ['spLen1', A.len1], ['spLen2', A.len2], ['spQty', valLabel('qty', A.qty)], ['spMount', t('m_' + A.mount)], ['spCode', p.sku]]
+    ? [['spMaker', p.brand], ['spModel', A.model], ['spLen1', A.len1], ['spLen2', A.len2], ['spQty', valLabel('qty', A.qty)], ['spMount', A.mount && mountName(A.mount), A.mount && `<span class="mspec"><span class="mspec__pic">${mountImg(A.mount)}${mountZoom(A.mount)}</span>${mountName(A.mount)}</span>`], ['spCode', p.sku]]
     : [['spMaker', p.brand], ['spBulb', A.bulb], ['spTech', A.tech], ['spLight', t('l_' + A.light)], ['spWatt', A.watt], ['spVolt', A.volt], ['spKelvin', A.kelvin], ['spQty', valLabel('qty', A.qty)], ['spCode', p.sku]];
   const related = PRODUCTS.filter(x => x.id !== p.id && x.type === p.type).sort((a, b) => (b.brand === p.brand) - (a.brand === p.brand)).slice(0, 4);
   const imgs = p.imgs;
@@ -1385,7 +1383,7 @@ function pageProduct() {
           : `<p class="muted">${p.type === 'wipers' ? t('fitUniversal') : t('universal')}</p>`}
         ${p.type === 'wipers' ? `<p><a class="arrowlink" href="index.html#finder">${t('dedicatedLink')}</a></p>` : ''}
       </div>
-      <div class="ptabs2__panel" role="tabpanel" id="pp-s" aria-labelledby="pt-s" tabindex="0" hidden><table class="specs"><tbody>${specs.filter(s => s[1]).map(([k, v]) => `<tr><th scope="row">${t(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table></div>
+      <div class="ptabs2__panel" role="tabpanel" id="pp-s" aria-labelledby="pt-s" tabindex="0" hidden><table class="specs"><tbody>${specs.filter(s => s[1]).map(([k, v, h]) => `<tr><th scope="row">${t(k)}</th><td>${h || esc(v)}</td></tr>`).join('')}</tbody></table></div>
       <div class="ptabs2__panel" role="tabpanel" id="pp-l" aria-labelledby="pt-l" tabindex="0" hidden><p>${t('shipText')}</p><p>${t('freeShipNote', { x: money(FREE_SHIP) })}. ${t('bShip')}: ${t('bShipD')}.</p></div>
     </div>
     <section class="section section--tight" aria-labelledby="rel-h"><div class="shead"><h2 id="rel-h">${t('similar')}</h2></div><div class="rail">${related.map(x => card(x, { car: garage })).join('')}</div></section>
