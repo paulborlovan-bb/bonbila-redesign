@@ -209,7 +209,7 @@ function header() {
       </ul></nav>
       <button class="hsearch-btn" type="button" aria-expanded="false" aria-controls="hsearch" data-open-search aria-label="${t('searchLabel')}">${icon('search')}<span class="hs-l" aria-hidden="true">${t('searchPh')}</span><span class="hs-s" aria-hidden="true">${t('searchBtn')}</span></button>
       <div class="hright">
-        <span class="hgarage" data-garage>${garageChip()}</span>
+        ${V2 ? '' : `<span class="hgarage" data-garage>${garageChip()}</span>`}
         <a class="iconbtn hacc" href="cont.html" aria-label="${t('account')}" ${cur === 'account' ? 'aria-current="page"' : ''}>${icon('user')}</a>
         <a class="iconbtn cartbtn" href="cos.html" data-cartlink><span class="sr-only">${t('cart')}</span>${icon('cart')}<span class="count" data-cartcount>${cartCount()}</span></a>
         <button class="iconbtn menubtn" type="button" aria-label="${t('menu')}" aria-expanded="false" aria-controls="drawer" data-open-drawer>${icon('menu')}</button>
@@ -228,7 +228,7 @@ function header() {
         <a class="dcat" href="${link('categorie.html', { vehicle_type: 'bulbs' })}" ${cur === 'bulbs' ? 'aria-current="page"' : ''}><span class="dcat__img"><img src="${img('cat/bec-halogen-h7-v1.webp')}" alt="" width="720" height="480" loading="lazy"></span><b>${t('navBulbs')}</b></a>
         <a class="dcat" href="${link('categorie.html', { vehicle_type: 'wipers' })}" ${cur === 'wipers' ? 'aria-current="page"' : ''}><span class="dcat__img"><img src="${img('cat/stergatoare-auto-v1.webp')}" alt="" width="720" height="480" loading="lazy"></span><b>${t('navWipers')}</b></a>
       </div>
-      <div class="drawer__car">${mmCar('wipers')}</div>
+      ${V2 ? '' : `<div class="drawer__car">${mmCar('wipers')}</div>`}
       <div class="drawer__socks"><p class="mm__h">${t('bySocket')}</p><div class="mm__socks">${['H7', 'H4', 'H1', 'H11', 'W5W', 'LED'].map(v => `<a href="${link('categorie.html', { vehicle_type: 'bulbs', [v === 'LED' ? 'tech' : 'bulb']: v })}">${v}</a>`).join('')}</div></div>
       <nav class="drawer__nav" aria-label="${t('menu')}">
         <a href="index.html#request">${t('navParts')}${icon('right')}</a>
@@ -798,6 +798,81 @@ function pageHome() {
 /* ---------- version 2 (bold) homepage: headlight hero, category tiles in the dark, light-colour slider ---------- */
 const kTech = k => k < 3800 ? 'Halogen' : k < 5000 ? 'Xenon' : 'LED';
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+/* hero drawing: the windshield in front view as a technical drawing – both blades parked, the wiped area,
+   Lungime 1 / Lungime 2 dimensions (the same two lengths the shop filters by) and a detail of the U-hook mount.
+   Lines draw in once, then the blades make one wipe (SMIL, started from bindHeroDraw, skipped for reduced motion). */
+function wiperDrawing() {
+  const glass = 'M64 278L132 58Q137 46 150 45Q320 34 490 45Q503 46 508 58L576 278Q579 290 566 291Q320 304 74 291Q61 290 64 278Z';
+  const frit = 'M77 274L141 65Q145 55 155 54Q320 44 485 54Q495 55 499 65L563 274Q565 282 556 282Q320 294 84 282Q75 282 77 274Z';
+  // sector between two radii from angle a0 to a1 (degrees, counter-clockwise on screen) around (cx,cy)
+  const sector = (cx, cy, r0, r1, a0, a1) => {
+    const P = (r, a) => `${(cx + r * Math.cos(a * Math.PI / 180)).toFixed(1)} ${(cy - r * Math.sin(a * Math.PI / 180)).toFixed(1)}`;
+    return `M${P(r1, a0)}A${r1} ${r1} 0 0 0 ${P(r1, a1)}L${P(r0, a1)}A${r0} ${r0} 0 0 1 ${P(r0, a0)}Z`;
+  };
+  const arc = (cx, cy, r, a0, a1) => {
+    const P = a => `${(cx + r * Math.cos(a * Math.PI / 180)).toFixed(1)} ${(cy - r * Math.sin(a * Math.PI / 180)).toFixed(1)}`;
+    return `M${P(a0)}A${r} ${r} 0 0 0 ${P(a1)}`;
+  };
+  // one wiper in its own frame: pivot at 0,0, pointing right; blade from x0 over length len, arm to the blade middle
+  const wiper = (x0, len, off, n) => `<g class="wd__wiper"><g data-wipe><animateTransform attributeName="transform" type="rotate" values="0;-${n === 1 ? 46 : 54};0" keyTimes="0;.5;1" calcMode="spline" keySplines=".45 0 .25 1;.45 0 .25 1" dur="2.2s" begin="indefinite" fill="freeze"/>
+      <path class="wd__arm" d="M0 0L${x0 + len / 2} ${-off + 4}"/>
+      <rect class="wd__blade" x="${x0}" y="${-off - 3.5}" width="${len}" height="7" rx="3.5"/>
+      <path class="wd__spine" d="M${x0 + 10} ${-off}H${x0 + len - 10}"/>
+      <circle class="wd__pin" cx="${x0 + len / 2}" cy="${-off}" r="3.2"/>
+    </g><circle class="wd__piv" r="7"/><circle class="wd__piv" r="2.2"/></g>`;
+  // dimension line parallel to the blade, at local y, with extension lines and arrow heads
+  const dim = (x0, len, off, y, label) => {
+    const y0 = -off + (y < -off ? -6 : 6), y1 = y + (y < -off ? -5 : 5);
+    return `<g class="wd__dim"><path d="M${x0} ${y0}V${y1}M${x0 + len} ${y0}V${y1}"/><path d="M${x0} ${y}H${x0 + len}" marker-start="url(#wd-ar)" marker-end="url(#wd-ar)"/>
+      <text x="${x0 + len / 2}" y="${y + (y < -off ? -7 : 16)}" text-anchor="middle">${label}</text></g>`;
+  };
+  return `<svg class="wd" viewBox="0 24 640 312" focusable="false">
+    <defs>
+      <pattern id="wd-grid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="rgba(170,185,230,.07)" stroke-width="1"/></pattern>
+      <radialGradient id="wd-fade" cx="50%" cy="50%" r="55%"><stop offset="40%" stop-color="#fff"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/></radialGradient>
+      <mask id="wd-mask"><rect y="24" width="640" height="312" fill="url(#wd-fade)"/></mask>
+      <clipPath id="wd-clip"><path d="${frit}"/></clipPath>
+      <clipPath id="wd-lens"><circle cx="562" cy="118" r="52"/></clipPath>
+      <marker id="wd-ar" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1.5L10 5L0 8.5Z" fill="#AEB6FF"/></marker>
+    </defs>
+    <rect y="24" width="640" height="312" fill="url(#wd-grid)" mask="url(#wd-mask)"/>
+    <path class="wd__axis" d="M320 26V330"/>
+    <g class="wd__wiped" clip-path="url(#wd-clip)">
+      <path d="${sector(150, 306, 82, 317, 12, 104)}"/><path d="${sector(360, 308, 58, 207, 11, 96)}"/>
+      <path class="wd__arc" d="${arc(150, 306, 317, 12, 104)}"/><path class="wd__arc" d="${arc(360, 308, 207, 11, 96)}"/>
+    </g>
+    <path class="wd__glass" d="${glass}" pathLength="1"/>
+    <path class="wd__frit" d="${frit}"/>
+    <path class="wd__hood" d="M14 312Q320 332 626 312" pathLength="1"/>
+    <g transform="translate(150 306) rotate(-9)">${wiper(80, 236, 18, 1)}${dim(80, 236, 18, -44, t('fLen1'))}</g>
+    <g transform="translate(360 308) rotate(-7)">${wiper(56, 150, 15, 2)}${dim(56, 150, 15, 6, t('fLen2'))}</g>
+    <g class="wd__det">
+      <circle class="wd__ring" cx="343" cy="257" r="13"/><path class="wd__lead" d="M354 250L520 152"/>
+      <circle class="wd__lens" cx="562" cy="118" r="54"/>
+      <g clip-path="url(#wd-lens)">
+        <g transform="translate(562 124)">
+          <rect class="wd__d-blade" x="-70" y="8" width="140" height="13" rx="4"/>
+          <rect class="wd__d-adapt" x="-19" y="-4" width="38" height="13" rx="3"/>
+          <path class="wd__d-arm" d="M-72 -20H6A11 11 0 0 1 6 2H-10"/>
+          <circle class="wd__d-pin" cx="6" cy="-9" r="3.5"/>
+        </g>
+      </g>
+      <text class="wd__t" x="562" y="194" text-anchor="middle">${t('v2DrawA')}</text>
+      <text class="wd__t wd__t--sub" x="562" y="211" text-anchor="middle">${t('m_hook')}</text>
+      <text class="wd__t wd__t--a" x="361" y="283">A</text>
+    </g>
+  </svg>`;
+}
+function bindHeroDraw() {
+  const svg = qs('.wd'); if (!svg) return;
+  // the WhatsApp label would sit on the finder's button: keep only the round button while the hero is on screen
+  const hero = qs('.nhero');
+  if (hero && 'IntersectionObserver' in window) new IntersectionObserver(([e]) => document.body.classList.toggle('wa-quiet', e.intersectionRatio > .35), { threshold: [0, .35, .7, 1] }).observe(hero);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  svg.classList.add('is-drawing');
+  setTimeout(() => qsa('[data-wipe] animateTransform', svg).forEach((a, i) => setTimeout(() => { try { a.beginElement(); } catch (e) {} }, i * 160)), 1100);
+}
+
 function pageHomeV2() {
   const P = homeParts();
   const bulbsAll = PRODUCTS.filter(p => p.type === 'bulbs'), wipersAll = PRODUCTS.filter(p => p.type === 'wipers');
@@ -812,14 +887,16 @@ function pageHomeV2() {
   const brandWall = D.popular.slice(0, 16);
 
   return `
-  <section class="nhero is-night" aria-labelledby="hero-h">
-    <div class="nhero__photo" aria-hidden="true"><picture><source media="(min-width:700px)" srcset="${img('hero-night-car.webp')}"><img src="${img('hero-night-car-800.webp')}" alt="" width="1600" height="900" fetchpriority="high"></picture></div>
-    <div class="wrap nhero__in">
-      <h1 class="nhero__h" id="hero-h">${t('v2Title')}</h1>
-      <p class="nhero__lead">${t('v2LeadS')}</p>
+  <section class="nhero" aria-labelledby="hero-h">
+    <div class="wrap nhero__top is-night">
+      <div class="nhero__in">
+        <h1 class="nhero__h" id="hero-h">${t('v2Title')}</h1>
+        <p class="nhero__lead">${t('v2LeadS')}</p>
+      </div>
+      <figure class="nhero__draw" aria-hidden="true">${wiperDrawing()}</figure>
     </div>
+    <div class="wrap"><div class="ndash">${finderHome({ big: true })}</div></div>
   </section>
-  <div class="nfind"><div class="wrap"><div class="ndash">${finderHome({ big: true })}</div></div></div>
 
   <section class="nsec nsec--sun" id="parasolar" aria-labelledby="sun-h"><div class="wrap"><div class="nsun" data-sun>
     <div class="nsun__copy">
@@ -838,15 +915,6 @@ function pageHomeV2() {
     </figure>
   </div></div></section>
 
-  <section class="nsec" aria-labelledby="cats-h"><div class="wrap">
-    <div class="nhead"><h2 id="cats-h">${t('v2BentoTitle')}</h2><p>${t('catsLead')}</p></div>
-    <div class="bento">${cats.map(([k, h, d, im, href, n, chips]) => `<a class="bcard bcard--${k}" href="${href}">
-      <span class="bcard__t"><h3>${t(h)}</h3><small>${t(d)}</small></span>
-      ${chips.length ? `<span class="bcard__chips">${chips.map(c => `<span>${c}</span>`).join('')}</span>` : ''}
-      <span class="bcard__img" aria-hidden="true"><img src="${img('cat/' + im + '.webp')}" alt="" width="${CAT_IMG[im][0]}" height="${CAT_IMG[im][1]}" loading="lazy"></span>
-      <span class="bcard__foot"><span class="bcard__btn">${t('seeProducts')}${icon('right', 'ico--sm')}</span><small>${nprod(n)}</small></span></a>`).join('')}</div>
-  </div></section>
-
   <section class="nsec nsec--req" id="request" aria-labelledby="req-h"><div class="wrap"><div class="nreq">
     <span class="nreq__obj" aria-hidden="true"><img src="${img('cat/disc-frana-etrier-v1.webp')}" alt="" width="720" height="720" loading="lazy"></span>
     <div class="nreq__copy"><p class="npill">${icon('search', 'ico--sm')}${t('catParts')}</p><h2 id="req-h">${t('reqTitle')}</h2><p>${t('reqLead')}</p>
@@ -859,10 +927,18 @@ function pageHomeV2() {
     </form>
   </div></div></section>
 
+  <section class="nsec" aria-labelledby="cats-h"><div class="wrap">
+    <div class="nhead"><h2 id="cats-h">${t('v2BentoTitle')}</h2><p>${t('catsLead')}</p></div>
+    <div class="bento">${cats.map(([k, h, d, im, href, n, chips]) => `<a class="bcard bcard--${k}" href="${href}">
+      <span class="bcard__t"><h3>${t(h)}</h3><small>${t(d)}</small></span>
+      ${chips.length ? `<span class="bcard__chips">${chips.map(c => `<span>${c}</span>`).join('')}</span>` : ''}
+      <span class="bcard__img" aria-hidden="true"><img src="${img('cat/' + im + '.webp')}" alt="" width="${CAT_IMG[im][0]}" height="${CAT_IMG[im][1]}" loading="lazy"></span>
+      <span class="bcard__foot"><span class="bcard__btn">${t('seeProducts')}${icon('right', 'ico--sm')}</span><small>${nprod(n)}</small></span></a>`).join('')}</div>
+  </div></section>
+
   <section class="nsec nsec--pop" aria-labelledby="pop-h"><div class="wrap">
     <div class="nhead nhead--row"><div><h2 id="pop-h">${t('popTitle')}</h2></div><a class="btn btn--glass" href="magazin.html">${t('popAll')}${icon('right', 'ico--sm')}</a></div>
     <div class="rail">${popular.map(p => card(p, { car: garage })).join('')}</div>
-    <div class="makers makers--row" aria-label="${t('fMaker')}">${['OSRAM', 'PHILIPS', 'BOSCH', 'HELLA'].map(x => `<a href="${link('magazin.html', { q: x[0] + x.slice(1).toLowerCase() })}">${x}</a>`).join('')}</div>
   </div></section>
 
   <section class="nsec nsec--dark beam is-night" aria-labelledby="light-h" data-beam style="--kc:${kColor(k0)}"><div class="wrap">
@@ -1012,6 +1088,7 @@ function bindHome() {
   bindFinder(qs('[data-finder]'));
   bindBeam();
   bindSun();
+  bindHeroDraw();
   const rf = qs('[data-reqform]'); rf && rf.addEventListener('submit', e => { e.preventDefault(); toast(t('reqSent')); rf.reset(); });
   const ab = qs('[data-allbrands]'); ab && ab.addEventListener('click', () => { const f = qs('#finder'); f.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => qs('.combo__btn', f).click(), 350); });
 }
@@ -1743,6 +1820,8 @@ app.innerHTML = header() + `<main id="main" tabindex="-1">${render()}</main>` + 
 bind();
 bindSearch();
 bindHeader();
+// the WhatsApp label greets for a few seconds, then folds into the round button (it comes back on hover or focus) so it never sits on page content
+{ const wa = qs('.wa'); if (wa) setTimeout(() => wa.classList.add('is-min'), 7000); }
 updateCartUI();
 
 // global delegation: wishlist, add-to-cart, garage clear, drawer

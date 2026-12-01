@@ -43,21 +43,21 @@ const NOSCRIPT = {
   de: 'Für diesen Prototyp wird JavaScript benötigt. Auf der WordPress-Seite funktionieren dieselben Komponenten auch ohne.',
 };
 
-// v2 is light ("LED day") on every page since the client round of Dec 2026; the hero and the light simulator stay night
+// v2: the home is light ("LED day") with a night hero and light simulator; every other page stays night (client, Dec 2026)
 const shell = (p, lang, v2 = false) => {
   const r = (v2 ? '../' : '') + (lang === 'de' ? '../' : '');
   const dir = v2 ? 'v2/' : '';
   const [title, desc] = p[lang];
   const fonts = v2 ? ['archivo-latin-wdth-wght.woff2'] : ['outfit-latin-wght-normal.woff2', 'barlow-latin-400-normal.woff2'];
   return `<!doctype html>
-<html lang="${lang}" data-root="${r}"${v2 ? ' data-v="2" data-theme="light"' : ''}>
+<html lang="${lang}" data-root="${r}"${v2 ? ' data-v="2"' + (p.page === 'home' ? ' data-theme="light"' : '') : ''}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${title}</title>
 <meta name="description" content="${desc}">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="${v2 ? (p.page === 'home' ? '#04050A' : '#F3F4F8') : '#0E1422'}">
+<meta name="theme-color" content="${v2 ? '#04050A' : '#0E1422'}">
 <meta name="format-detection" content="telephone=no">
 <link rel="alternate" hreflang="ro" href="${BASE}${dir}${p.file}">
 <link rel="alternate" hreflang="de" href="${BASE}${dir}de/${p.file}">

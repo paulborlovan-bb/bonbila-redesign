@@ -299,6 +299,7 @@ de: {
 /* ---------- round 3 (Dec 2026): pages and sub-pages as on redesign.bonbila.ro ---------- */
 Object.assign(window.BB_I18N.ro, {
   v2LeadS: 'Becuri și ștergătoare verificate pe generația mașinii tale.',
+  v2DrawA: 'Detaliu A',
   v2Title: 'Piesa potrivită. <br>Din prima<span class="hdot" role="presentation"></span>',
   v2BentoTitle: 'Trei categorii. Una singură contează: să vezi drumul.',
   popTitle: 'Produse populare', popAll: 'Vezi toate produsele',
@@ -366,6 +367,7 @@ Object.assign(window.BB_I18N.ro, {
 });
 Object.assign(window.BB_I18N.de, {
   v2LeadS: 'Lampen und Wischer, geprüft für die Generation Ihres Autos.',
+  v2DrawA: 'Detail A',
   v2Title: 'Das passende Teil. <br>Auf Anhieb<span class="hdot" role="presentation"></span>',
   v2BentoTitle: 'Drei Kategorien. Es zählt nur eins: die Straße sehen.',
   popTitle: 'Beliebte Produkte', popAll: 'Alle Produkte ansehen',

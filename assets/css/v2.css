@@ -1053,6 +1053,9 @@ ul.ticks .ico{color:var(--ok);margin-top:3px;flex:none}
 @media (min-width:1000px){.wa__t{display:block}}
 @media (max-width:999px){body.has-mbar .wa,body:has(.mbar--m:not([hidden]):not(.is-hidden)) .wa{bottom:calc(88px + env(safe-area-inset-bottom))}}
 .wa{transition:bottom .25s var(--ease)}
+.wa__t{transition:opacity .25s,transform .25s var(--ease)}
+.wa-quiet .wa__t,.wa.is-min .wa__t{opacity:0;transform:translateX(10px);pointer-events:none}
+.wa.is-min:is(:hover,:focus-visible) .wa__t{opacity:1;transform:none}
 @media (min-width:900px){body.has-mbar .wa{bottom:max(16px,env(safe-area-inset-bottom))}}
 .btn--wa{background:#25D366;border-color:#25D366;color:#06301A}
 .btn--wa:hover{background:#2EE273}
@@ -1308,6 +1311,8 @@ h3,h4{font-stretch:100%;font-weight:500;letter-spacing:-.015em}
 .btn--ghost,.btn--glass{background:rgba(255,255,255,.06);border:1px solid var(--line-2);color:var(--ink);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .btn--ghost:hover,.btn--glass:hover{background:rgba(255,255,255,.11)}
 .btn--glass .ico{color:var(--ink-2)}
+.btn--wa{background:#25D366;border-color:#25D366;color:#06301A}
+.btn--wa:hover{background:#2EE273;border-color:#2EE273}
 .pill{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line-2);background:rgba(255,255,255,.04);color:var(--ink);font:500 14px/1 var(--f-body);text-decoration:none;white-space:nowrap;cursor:pointer;transition:background .15s,border-color .15s}
 .pill:hover{background:rgba(255,255,255,.1)}
 .pill--add{border-color:rgba(61,220,138,.35);background:var(--ok-soft);color:var(--ok)}
@@ -1353,22 +1358,62 @@ h3,h4{font-stretch:100%;font-weight:500;letter-spacing:-.015em}
 .nhead--row>div{display:grid;gap:14px;max-width:640px}
 @media (min-width:900px){.nhead{margin-bottom:52px}}
 
-/* ---------- hero: the client's night photo (also the hero of redesign.bonbila.ro), headline on the left;
-   black runs down to the finder, the finder itself sits on the white page ---------- */
-.nhero{position:relative;isolation:isolate;overflow:hidden;margin-top:calc(var(--header-h) * -1);padding:calc(var(--header-h) + 40px) 0 96px;background:#04050A}
-.nhero__photo{position:absolute;z-index:-1;top:0;right:0;bottom:0;width:min(80%,1280px);pointer-events:none}
-.nhero__photo img{width:100%;height:100%;object-fit:cover;object-position:70% 45%}
-.nhero__photo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#04050A 0%,rgba(4,5,10,.85) 18%,rgba(4,5,10,.3) 52%,rgba(4,5,10,0) 78%),linear-gradient(0deg,#04050A 0%,rgba(4,5,10,.5) 24%,rgba(4,5,10,0) 52%),linear-gradient(180deg,rgba(4,5,10,.75) 0%,rgba(4,5,10,0) 34%)}
+/* ---------- hero: night band with the headline, a technical drawing of the wipers (wiperDrawing) and the white finder card
+   sitting inside the night; the page turns light right after the hero ---------- */
+.nhero{position:relative;isolation:isolate;overflow:hidden;margin-top:calc(var(--header-h) * -1);padding:calc(var(--header-h) + 24px) 0 48px;
+  background:radial-gradient(48% 55% at 78% 58%,rgba(79,93,255,.17),transparent 70%),radial-gradient(30% 40% at 100% 88%,rgba(255,194,14,.07),transparent 70%),#04050A}
+.nhero__top{display:grid;gap:8px;align-items:center}
 .nhero__in{display:grid;justify-items:start;gap:14px}
-.nhero__h{font:500 clamp(38px,5.6vw,78px)/1 var(--f-display);letter-spacing:-.05em;text-wrap:balance;color:#fff}
+.nhero__h{font:500 clamp(36px,5vw,72px)/1 var(--f-display);letter-spacing:-.05em;text-wrap:balance;color:#fff}
 .nhero__h .hdot{width:.15em;height:.15em;margin-left:.03em;box-shadow:0 0 .3em rgba(255,194,14,.9),0 0 1em rgba(255,170,0,.5)}
-.nhero__lead{max-width:40ch;color:#C9CEDA;font-size:clamp(16.5px,1.35vw,19.5px);line-height:1.5}
-@media (min-width:700px){.nhero__h br{display:none}}
-@media (min-width:1000px){.nhero{padding:calc(var(--header-h) + 64px) 0 120px}}
-@media (max-width:699px){.nhero{padding:calc(var(--header-h) + 28px) 0 84px}.nhero__photo{width:100%}.nhero__photo img{object-position:74% 38%}
-  .nhero__photo::after{background:linear-gradient(0deg,#04050A 6%,rgba(4,5,10,.55) 48%,rgba(4,5,10,.25) 100%),linear-gradient(90deg,rgba(4,5,10,.7),rgba(4,5,10,0) 80%)}}
-.nfind{position:relative;z-index:1;margin-top:-56px}
-@media (max-width:699px){.nfind{margin-top:-44px}}
+.nhero__lead{max-width:40ch;color:#C9CEDA;font-size:clamp(16px,1.3vw,19px);line-height:1.5}
+.nhero__draw{margin:0;pointer-events:none}
+.nhero .ndash{position:relative;z-index:1;margin-top:8px}
+@media (min-width:900px){
+  .nhero{padding:calc(var(--header-h) + 8px) 0 64px}
+  .nhero__top{grid-template-columns:minmax(0,.82fr) minmax(0,1fr);gap:24px}
+  .nhero__draw{justify-self:end;width:100%;max-width:540px;margin-right:-8px}
+  .nhero .ndash{margin-top:4px}
+}
+@media (min-width:1300px){.nhero__top{grid-template-columns:minmax(0,.9fr) minmax(0,1fr)}}
+@media (max-width:899px){.nhero__draw{width:min(100%,560px);margin:0 auto}}
+@media (max-width:599px){.nhero{padding:calc(var(--header-h) + 20px) 0 32px}.nhero__draw{margin:2px -8px 0}}
+
+/* the drawing: construction lines in cool white, the blades (the product) in brand yellow, dimensions in LED blue */
+.wd{display:block;width:100%;height:auto;overflow:visible;font:500 14.5px/1 var(--f-body);font-stretch:87.5%}
+.wd :not(.wd__glass,.wd__hood){vector-effect:non-scaling-stroke}
+.wd__axis{fill:none;stroke:rgba(174,182,255,.22);stroke-width:1;stroke-dasharray:16 4 2 4}
+.wd__glass{fill:rgba(140,155,255,.035);stroke:rgba(214,222,245,.7);stroke-width:1.4}
+.wd__frit{fill:none;stroke:rgba(214,222,245,.28);stroke-width:1;stroke-dasharray:3 4}
+.wd__hood{fill:none;stroke:rgba(214,222,245,.35);stroke-width:1.2}
+.wd__wiped path{fill:rgba(69,198,255,.07)}
+.wd__wiped .wd__arc{fill:none;stroke:rgba(69,198,255,.55);stroke-width:1;stroke-dasharray:5 5}
+.wd__arm{fill:none;stroke:rgba(230,234,245,.75);stroke-width:2.4;stroke-linecap:round}
+.wd__blade{fill:rgba(255,194,14,.16);stroke:#FFC20E;stroke-width:1.6}
+.wd__spine{fill:none;stroke:rgba(255,194,14,.55);stroke-width:1}
+.wd__pin{fill:#04050A;stroke:#FFC20E;stroke-width:1.4}
+.wd__piv{fill:#04050A;stroke:rgba(230,234,245,.8);stroke-width:1.4}
+.wd__dim path{fill:none;stroke:#AEB6FF;stroke-width:1}
+.wd__dim text,.wd__t{fill:#C9CEDA;letter-spacing:.02em}
+.wd__dim text{fill:#AEB6FF}
+.wd__ring{fill:none;stroke:rgba(230,234,245,.7);stroke-width:1;stroke-dasharray:3 3}
+.wd__lead{fill:none;stroke:rgba(230,234,245,.45);stroke-width:1}
+.wd__lens{fill:#070912;stroke:rgba(230,234,245,.7);stroke-width:1.2}
+.wd__d-blade{fill:rgba(255,194,14,.14);stroke:#FFC20E;stroke-width:1.4}
+.wd__d-adapt{fill:#0D1020;stroke:rgba(255,194,14,.8);stroke-width:1.2}
+.wd__d-arm{fill:none;stroke:rgba(230,234,245,.85);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.wd__d-pin{fill:#04050A;stroke:#FFC20E;stroke-width:1.4}
+.wd__t--sub{fill:#8E96AA;font-size:13px}
+.wd__t--a{fill:#fff;font-weight:600}
+/* one drawn-in moment on load: outline and hood draw, the rest fades in behind them, then the blades wipe once */
+@keyframes wd-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes wd-in{from{opacity:0}to{opacity:1}}
+.wd.is-drawing .wd__glass,.wd.is-drawing .wd__hood{stroke-dasharray:1;animation:wd-draw 1.1s var(--ease) both}
+.wd.is-drawing .wd__hood{animation-delay:.2s}
+.wd.is-drawing :is(.wd__frit,.wd__axis,.wd__wiped){animation:wd-in .8s .5s both}
+.wd.is-drawing .wd__wiper{animation:wd-in .6s .7s both}
+.wd.is-drawing :is(.wd__dim,.wd__det){animation:wd-in .7s 2.9s both}
+@media (max-width:599px){.wd{font-size:20px}.wd__t--sub{font-size:18px}}
 .ndash{border-radius:26px;box-shadow:0 40px 80px -36px rgba(11,14,26,.45),0 2px 6px rgba(11,14,26,.06)}
 #finder{scroll-margin-top:calc(var(--header-h) + 24px)}
 
@@ -1646,8 +1691,8 @@ h3,h4{font-stretch:100%;font-weight:500;letter-spacing:-.015em}
 .gen__count .badge--ok{color:var(--ok)}
 
 /* ==========================================================================
-   Light mode ("LED day"): html[data-theme=light], on every v2 page since the client round of
-   Dec 2026 (build.mjs sets it). The hero and the light-simulator band stay night (.is-night). Same two headlights as soft washes on a
+   Light mode ("LED day"): html[data-theme=light], on the v2 home only since round 4 (Dec 2026, build.mjs sets it);
+   the subpages stay night. The hero and the light-simulator band stay night (.is-night). Same two headlights as soft washes on a
    pale page; the header capsule, the light-simulator road and the footer stay night.
    ========================================================================== */
 [data-theme=light]{
@@ -1753,9 +1798,13 @@ h3,h4{font-stretch:100%;font-weight:500;letter-spacing:-.015em}
 [data-theme=light] .wa__t{border:1px solid var(--line)}
 [data-theme=light] .gen__img{background:#E4E7EB}
 [data-theme=light] .vbar__car b{color:var(--ink)}
+.ctpart{background:var(--surface);border:1px solid var(--line);color:var(--ink);box-shadow:-120px 40px 120px -80px rgba(79,93,255,.5),120px 40px 120px -80px rgba(255,194,14,.3)}
+.ctpart h2{color:#fff}
+.ctpart p{color:var(--ink-2)}
 .ctpart .btn--primary:hover{box-shadow:0 12px 40px -10px rgba(255,194,14,.6)}
 /* night strips that sit on a light page: the phone action bar and the contact call-to-action */
 [data-theme=light] .mbar{color:#F3F5FA}
-[data-theme=light] .ctpart{background:#04050A;color:#fff}
+[data-theme=light] .ctpart{background:#04050A;border:0;color:#fff;box-shadow:none}
+[data-theme=light] .ctpart p{color:rgba(255,255,255,.75)}
 [data-theme=light] .ctpart h2{color:#fff}
 [data-theme=light] :is(.summary h2,.srow--total span:first-child){color:var(--ink)}
