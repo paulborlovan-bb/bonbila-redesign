@@ -307,7 +307,7 @@ Object.assign(window.BB_I18N.ro, {
   // shop, category, search
   shopTitle: 'Magazin', searchTitle: 'Rezultatele căutării: „{q}”', homeCrumb: 'Prima pagină',
   showing: 'Afișez {a}–{b} din {n} rezultate', showing1: 'Afișez singurul rezultat', sortRec: 'Sortare implicită', sortRel: 'Relevanță',
-  mountPick: 'Alege tipul de prindere', mountHint: 'Compară schița cu brațul ștergătorului de pe mașină.', mountN: 'Prindere', fLen1: 'Lungime 1', fLen2: 'Lungime 2', pageN: 'Pagina {n}', pagePrev: 'Pagina anterioară', pageNext: 'Pagina următoare',
+  mountPick: 'Alege tipul de prindere', mountHint: 'Compară schița cu brațul ștergătorului de pe mașină.', mountN: 'Prindere', modelTitle: 'Alege modelul {make}', modelLead: '{n} modele. Alege modelul, apoi generația.', modelFind: 'Caută modelul…', modelNone: 'Niciun model găsit.', fLen1: 'Lungime 1', fLen2: 'Lungime 2', pageN: 'Pagina {n}', pagePrev: 'Pagina anterioară', pageNext: 'Pagina următoare',
   shopEmpty: 'Nu a fost găsit niciun produs care să se potrivească cu selecția ta.',
   // product
   codeP: 'Cod produs', tSpecs: 'Specificații tehnice',
@@ -374,7 +374,7 @@ Object.assign(window.BB_I18N.de, {
   waAsk: 'Brauchen Sie Hilfe?', waTalk: 'Schreiben Sie uns', waAria: 'Auf WhatsApp schreiben',
   shopTitle: 'Shop', searchTitle: 'Suchergebnisse: „{q}“', homeCrumb: 'Startseite',
   showing: 'Zeige {a}–{b} von {n} Ergebnissen', showing1: 'Zeige das einzige Ergebnis', sortRec: 'Standardsortierung', sortRel: 'Relevanz',
-  mountPick: 'Befestigungsart wählen', mountHint: 'Vergleiche die Skizze mit dem Wischerarm an deinem Auto.', mountN: 'Befestigung', fLen1: 'Länge 1', fLen2: 'Länge 2', pageN: 'Seite {n}', pagePrev: 'Vorherige Seite', pageNext: 'Nächste Seite',
+  mountPick: 'Befestigungsart wählen', mountHint: 'Vergleiche die Skizze mit dem Wischerarm an deinem Auto.', mountN: 'Befestigung', modelTitle: 'Modell wählen: {make}', modelLead: '{n} Modelle. Wählen Sie das Modell, dann die Generation.', modelFind: 'Modell suchen…', modelNone: 'Kein Modell gefunden.', fLen1: 'Länge 1', fLen2: 'Länge 2', pageN: 'Seite {n}', pagePrev: 'Vorherige Seite', pageNext: 'Nächste Seite',
   shopEmpty: 'Es wurden keine Produkte gefunden, die Ihrer Auswahl entsprechen.',
   codeP: 'Art.-Nr.', tSpecs: 'Technische Daten',
   tickB1: 'Klares, gleichmäßiges Licht', tickW1: 'Sauberes, leises Wischen', tick2: 'Originalqualität', tick3: 'Einfache Montage',

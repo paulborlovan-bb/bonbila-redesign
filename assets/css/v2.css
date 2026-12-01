@@ -762,6 +762,24 @@ body[data-page=home] .footer{margin-top:0}
 .gen__cta .btn{width:100%}
 .gen__count{position:absolute;top:10px;left:10px;z-index:1}
 @media (max-width:599px){.gen__body{padding:10px 12px 12px;gap:6px}.gen__body h2{font-size:16.5px}.gen__years{font-size:14px}.gen__cta .btn{--h:42px;font-size:14.5px;padding:0 10px}}
+/* cars: brand and model steps (filter field, every brand, model list) */
+.cfind{position:relative;max-width:420px;margin:20px 0 16px}
+.cfind>.ico{position:absolute;left:16px;top:50%;translate:0 -50%;color:var(--ink-3);pointer-events:none}
+.cfind input{width:100%;min-height:52px;padding:0 16px 0 46px;border-radius:999px;border:1px solid var(--line-2);background:var(--field,var(--surface));color:var(--ink);font:inherit;font-size:16px}
+.cfind input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.cnone{color:var(--ink-3);padding:24px 0}
+@media (min-width:1000px){.brandwall--all{grid-template-columns:repeat(9,minmax(0,1fr))}}
+.models{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;list-style:none;padding:0;margin:0}
+.models li[hidden]{display:none}
+.model{position:relative;display:grid;gap:6px;align-content:start;min-height:92px;padding:16px 44px 16px 18px;border-radius:var(--r-md);background:var(--surface);border:1px solid var(--line);color:inherit;text-decoration:none;transition:border-color .15s,background .15s}
+.model b{font:600 19px/1.15 var(--f-body);letter-spacing:-.01em}
+.model small{font:500 semi-condensed 14px/1.2 var(--f-data);color:var(--ink-3)}
+.model .badge{justify-self:start}
+.model__go{position:absolute;right:16px;top:50%;translate:0 -50%;color:var(--ink-3);transition:translate .2s var(--ease),color .15s}
+.model:hover{border-color:var(--line-2);background:var(--tile)}
+.model:hover .model__go{translate:4px -50%;color:var(--ink)}
+.model:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+@media (max-width:639px){.models{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.model{min-height:84px;padding:14px 36px 14px 14px}.model b{font-size:17px}.model__go{right:12px}}
 .vinhelp{display:flex;gap:14px;align-items:center;background:var(--surface);border-radius:var(--r-md);padding:16px;margin-top:20px}
 .vinhelp .ico{width:28px;height:28px;color:var(--ink-3)}
 .vinhelp p{color:var(--ink-2);font-size:16px}
@@ -1842,16 +1860,23 @@ h3,h4{font-stretch:100%;font-weight:500;letter-spacing:-.015em}
    section under the middle of the screen, blending over 3.5 % of the screen height around each boundary, so the screen switches
    between night and day as a boundary crosses the middle. The sections give up their own background only once the script runs
    ([data-rooms]); the footer keeps its own, so it stays dark even on a screen too tall for it to reach the middle ---------- */
+[data-rooms]{transition:background-color .8s cubic-bezier(.45,0,.2,1)}
 [data-rooms] body{background:transparent}
 [data-rooms] .nsec--dark{background:transparent}
 [data-rooms] .nhero{background:none;overflow:visible}
-[data-rooms] .nhero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;transition:opacity .4s ease;
+[data-rooms] .nhero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;transition:opacity .8s ease;
   background:radial-gradient(48% 55% at 78% 58%,rgba(79,93,255,.17),transparent 70%),radial-gradient(30% 40% at 100% 88%,rgba(255,194,14,.07),transparent 70%)}
 [data-room-now=day] .nhero::before{opacity:0}
 /* text that sits straight on the page fades out while the screen shows the other colour and comes back with the switch */
-[data-rooms] :is([data-room=night] :is(.nhero__top,.nhead),[data-room=day] :is(.nhead,.shead)){transition:opacity .35s ease}
+[data-rooms] :is([data-room=night] :is(.nhero__top,.nhead),[data-room=day] :is(.nhead,.shead)){transition:opacity .6s ease}
 [data-room-now=day] [data-room=night] :is(.nhero__top,.nhead),[data-room-now=night] [data-room=day] :is(.nhead,.shead){opacity:0}
 
 /* mount pictures (black drawings) sit on the silver studio panel on night pages */
 .mountgrid,.mspec,.mounts{--mpic:var(--studio)}
 .mzoom{background:var(--surface);border-color:var(--line-2);box-shadow:0 30px 60px -20px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.04)}
+
+/* page transition between the light home and the night subpages: a slow cross-fade (cross-document view transition; the inline
+   script from build.mjs skips it when both pages have the same theme) */
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.7s;animation-timing-function:cubic-bezier(.45,0,.2,1)}
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}

@@ -65,6 +65,7 @@ const shell = (p, lang, v2 = false) => {
 <link rel="apple-touch-icon" href="${r}assets/img/apple-touch-icon.png">
 ${fonts.map(f => `<link rel="preload" href="${r}assets/fonts/${f}" as="font" type="font/woff2" crossorigin>`).join('\n')}
 <link rel="stylesheet" href="${r}assets/css/${v2 ? 'v2' : 'style'}.css">
+${v2 ? `<script>/* page transition only between the light home and the night subpages: remember the theme we leave, skip when it stays the same */(()=>{const k='bb_vt',th=document.documentElement.dataset.theme||'night';addEventListener('pageswap',e=>{if(e.viewTransition)try{sessionStorage.setItem(k,th)}catch(_){}});addEventListener('pagereveal',e=>{if(!e.viewTransition)return;let f=null;try{f=sessionStorage.getItem(k)}catch(_){}if(f===th)e.viewTransition.skipTransition()})})()</script>` : ''}
 <script src="${r}assets/js/data.js" defer></script>
 <script src="${r}assets/js/i18n.js" defer></script>
 <script src="${r}assets/js/app.js" defer></script>

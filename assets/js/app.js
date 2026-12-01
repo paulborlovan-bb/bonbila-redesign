@@ -177,7 +177,7 @@ function megaWipers() {
   const u = q => link('categorie.html', { vehicle_type: 'wipers', ...q });
   return `<div class="mm" id="mm-wipers" data-mmpanel hidden><div class="mm__grid">
     <div class="mm__col"><p class="mm__h">${t('brandsTitle')}</p>
-      <div class="mm__logos">${D.popular.slice(0, 8).map(m => `<a href="${u({ vehicle_make: m })}">${logo(m)}<span>${esc(m === 'Mercedes-Benz' ? 'Mercedes' : m === 'Volkswagen' ? 'VW' : m)}</span></a>`).join('')}</div></div>
+      <div class="mm__logos">${D.popular.slice(0, 8).map(m => `<a href="${link('masini.html', { vehicle_make: m, vehicle_type: 'wipers' })}">${logo(m)}<span>${esc(m === 'Mercedes-Benz' ? 'Mercedes' : m === 'Volkswagen' ? 'VW' : m)}</span></a>`).join('')}</div></div>
     <div class="mm__col mm__tiles">
       <a class="mm__tile" href="${u({})}"><span class="mm__img"><img src="${img('cat/stergatoare-auto-v1.webp')}" alt="" width="720" height="480" loading="lazy"></span><b>${t('catWipers')}</b></a>
       <div><p class="mm__h">${t('fMaker')}</p><ul class="mm__links">${['Bosch', 'Valeo', 'SWF'].map(m => `<li><a href="${u({ maker: m })}">${m}</a></li>`).join('')}</ul></div></div>
@@ -521,7 +521,7 @@ function bindSearch() {
     const prods = PRODUCTS.filter(p => norm(pname(p) + ' ' + p.sku + ' ' + p.brand).includes(q)).slice(0, 5);
     let n = 0, html = '';
     if (carsTop.length) html += `<div role="group" aria-label="${t('sCars')}"><h3 aria-hidden="true">${t('sCars')}</h3>` + carsTop.map(c => {
-      const href = c.model ? link('masini.html', { vehicle_make: c.make, vehicle_model: c.model, vehicle_type: 'wipers' }) : link('categorie.html', { vehicle_type: 'wipers', vehicle_make: c.make });
+      const href = c.model ? link('masini.html', { vehicle_make: c.make, vehicle_model: c.model, vehicle_type: 'wipers' }) : link('masini.html', { vehicle_make: c.make, vehicle_type: 'wipers' });
       return `<a role="option" id="sg${n++}" href="${href}" aria-selected="false"><span class="s-thumb" style="background:#fff;border:1px solid var(--line)">${logo(c.make)}</span><span class="s-main"><b>${hl(c.model ? c.make + ' ' + c.model : c.make, q)}</b><small>${c.model ? t('sCarHint') : t('sBrandHint')}</small></span>${icon('right')}</a>`;
     }).join('') + '</div>';
     if (prods.length) html += `<div role="group" aria-label="${t('sProducts')}"><h3 aria-hidden="true">${t('sProducts')}</h3>` + prods.map(p => `<a role="option" id="sg${n++}" href="${link('produs.html', { id: p.id })}" aria-selected="false"><span class="s-thumb"><img src="${img(p.imgs[0])}" alt="" width="44" height="44" loading="lazy"></span><span class="s-main"><b>${hl(pname(p), q)}</b><small>${t('code')}: ${esc(p.sku)}</small></span><span class="s-price">${money(p.price)}</span></a>`).join('') + '</div>';
@@ -716,8 +716,8 @@ function homeParts() {
   brands: `
   <section class="section section--tight" aria-labelledby="brands-h" style="padding-top:0"><div class="wrap">
     <div class="shead"><div><h2 id="brands-h">${t('brandsTitle')}</h2><p>${t('brandsLead')}</p></div>
-      <button class="btn btn--ghost" type="button" data-allbrands>${t('brandsAll', { n: D.brands.length })}</button></div>
-    <div class="brandwall">${brandWall.map(m => `<a href="${link('categorie.html', { vehicle_type: 'wipers', vehicle_make: m })}" aria-label="${esc(m)}">${logo(m)}<span aria-hidden="true">${esc(m === 'Mercedes-Benz' ? 'Mercedes' : m)}</span></a>`).join('')}</div>
+      <a class="btn btn--ghost" href="${link('masini.html', { vehicle_type: 'wipers' })}">${t('brandsAll', { n: D.brands.length })}</a></div>
+    <div class="brandwall">${brandWall.map(m => `<a href="${link('masini.html', { vehicle_make: m, vehicle_type: 'wipers' })}" aria-label="${esc(m)}">${logo(m)}<span aria-hidden="true">${esc(m === 'Mercedes-Benz' ? 'Mercedes' : m)}</span></a>`).join('')}</div>
     <h3 class="subhead mt32">${t('makersTitle')}</h3>
     <div class="makers" aria-label="${t('makersTitle')}">${['BOSCH', 'OSRAM', 'PHILIPS', 'VALEO', 'HELLA', 'DENSO', 'SWF', 'TRICO', 'NEOLUX'].map(x => `<span>${x}</span>`).join('')}</div>
   </div></section>`,
@@ -970,8 +970,8 @@ function pageHomeV2() {
 
   <section class="nsec" data-room="day" aria-labelledby="brands-h"><div class="wrap">
     <div class="nhead nhead--row"><div><h2 id="brands-h">${t('brandsTitle')}</h2><p>${t('brandsLead')}</p></div>
-      <button class="btn btn--glass" type="button" data-allbrands>${t('brandsAll', { n: D.brands.length })}</button></div>
-    <div class="brandwall">${brandWall.map(m => `<a href="${link('categorie.html', { vehicle_type: 'wipers', vehicle_make: m })}" aria-label="${esc(m)}">${logo(m)}<span aria-hidden="true">${esc(m === 'Mercedes-Benz' ? 'Mercedes' : m)}</span></a>`).join('')}</div>
+      <a class="btn btn--glass" href="${link('masini.html', { vehicle_type: 'wipers' })}">${t('brandsAll', { n: D.brands.length })}</a></div>
+    <div class="brandwall">${brandWall.map(m => `<a href="${link('masini.html', { vehicle_make: m, vehicle_type: 'wipers' })}" aria-label="${esc(m)}">${logo(m)}<span aria-hidden="true">${esc(m === 'Mercedes-Benz' ? 'Mercedes' : m)}</span></a>`).join('')}</div>
   </div></section>
 
   ${P.guides}
@@ -1083,34 +1083,31 @@ function bindSun() {
   io.observe(qs('.nsun__svg', b));
 }
 /* Room switch, as on the GRIFFNER Concepts pages (chrome.js colorAt): the page takes the colour of the section under the middle
-   of the screen. Around each night/day boundary it blends over 3.5 % of the screen height, so the switch reads as one quick
-   flip of the whole screen while you scroll. Light home only; elsewhere the sections paint themselves. */
+   of the screen. When a night/day boundary crosses the middle the whole screen switches; html eases to the new colour over
+   .8 s (CSS), so the switch is smooth whatever the scroll speed, and 12 px of hysteresis stops it flickering on a boundary.
+   Light home only; the subpages stay night. */
 function bindRooms() {
   const els = qsa('[data-room]');
   if (H.dataset.theme !== 'light' || els.length < 2) return;
-  const C = { night: [4, 5, 10], day: [243, 244, 248] };
-  let last = '', raf = 0;
+  const C = { night: '#04050A', day: '#F3F4F8' }, HY = 12;
+  let shown = '', raf = 0;
   const paint = () => {
     raf = 0;
-    const mid = innerHeight / 2, Z = Math.max(16, innerHeight * .035), maxS = H.scrollHeight - innerHeight;
-    let cur = els[0].dataset.room, col = C[cur];
+    const mid = innerHeight / 2, maxS = H.scrollHeight - innerHeight;
+    let cur = els[0].dataset.room;
     for (let i = 1; i < els.length; i++) {
       const r = els[i].dataset.room; if (r === cur) continue;
       const top = els[i].getBoundingClientRect().top;
       /* the switch line is the middle of the screen, lower for a section the page cannot scroll up that far (the footer on a tall screen) */
-      const y = Math.max(mid, top + scrollY - maxS + Z + 24);
-      if (y >= top + Z) { cur = r; col = C[r]; continue; }
-      if (y > top - Z) { let k = (y - (top - Z)) / (2 * Z); k = k * k * (3 - 2 * k); col = C[cur].map((v, n) => v + (C[r][n] - v) * k); }
+      const y = Math.max(mid, top + scrollY - maxS + 40);
+      if (y >= top + (shown === r ? -HY : HY)) { cur = r; continue; }
       break;
     }
-    const s = `rgb(${col.map(Math.round).join(',')})`;
-    if (s !== last) { last = s; H.style.backgroundColor = s; }
-    const now = col[1] < 124 ? 'night' : 'day';
-    if (H.dataset.roomNow !== now) H.dataset.roomNow = now;
+    if (cur !== shown) { shown = cur; H.style.backgroundColor = C[cur]; H.dataset.roomNow = cur; }
   };
   const ask = () => { if (!raf) raf = requestAnimationFrame(paint); };
   paint();
-  H.dataset.rooms = '';
+  requestAnimationFrame(() => { H.dataset.rooms = ''; });
   addEventListener('scroll', ask, { passive: true });
   addEventListener('resize', ask);
   addEventListener('load', ask);
@@ -1123,7 +1120,6 @@ function bindHome() {
   bindHeroDraw();
   bindRooms();
   const rf = qs('[data-reqform]'); rf && rf.addEventListener('submit', e => { e.preventDefault(); toast(t('reqSent')); rf.reset(); });
-  const ab = qs('[data-allbrands]'); ab && ab.addEventListener('click', () => { const f = qs('#finder'); f.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => qs('.combo__btn', f).click(), 350); });
 }
 
 /* ---------- category ---------- */
@@ -1327,21 +1323,59 @@ function openSheet(sel, opener) {
 function closeSheet(s) { s.classList.remove('is-open'); document.body.style.overflow = ''; setTimeout(() => { s.hidden = true; }, 260); if (sheetReturn) sheetReturn.focus(); }
 
 /* ---------- generation picker (/masini/) ---------- */
+/* Cars: Marcă → Model → Generație → Produse, like the client's /masini/ stepper. A brand click opens the model step
+   (masini.html?vehicle_make=), no brand shows every brand; brand + model shows the generations. */
+function carSteps(now, make, model, type) {
+  const st = [
+    ['stBrand', make && `${logo(make)}<span class="st-t">${esc(make)}</span>`, link('masini.html', { vehicle_type: type })],
+    ['stModel', model && `<span class="st-t">${esc(model)}</span>`, make && link('masini.html', { vehicle_make: make, vehicle_type: type })],
+    ['stGen'], ['stProducts']];
+  return `<ol class="stepper mt16" aria-label="${t('chooseCar')}">${st.map(([k, done, href], i) => i < now
+    ? `<li class="done"><a href="${href}"><span class="n">${icon('check', 'ico--sm')}</span>${done}</a></li>`
+    : `<li${i === now ? ' class="now" aria-current="step"' : ''}><span class="n">${i + 1}</span><span class="st-t">${t(k)}</span></li>`).join('')}</ol>`;
+}
+const carCrumbs = (type, items) => `<nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">${t('home')}</a>${icon('right')}<a href="${link('categorie.html', { vehicle_type: type })}">${type === 'bulbs' ? t('bulbsTitle') : t('wipersTitle')}</a>${items.map(([l, h]) => `${icon('right')}${h ? `<a href="${h}">${esc(l)}</a>` : `<span aria-current="page">${esc(l)}</span>`}`).join('')}</nav>`;
+const carFind = (id, ph) => `<div class="cfind"><label class="sr-only" for="${id}">${ph}</label>${icon('search')}<input class="input" id="${id}" type="search" placeholder="${ph}" autocomplete="off" data-cfind></div>`;
+function pageBrands(type) {
+  document.title = `${t('brandsTitle')} – Bonbila Auto`;
+  return `<div class="wrap">
+    ${carCrumbs(type, [[t('stBrand')]])}
+    ${carSteps(0, null, null, type)}
+    <div class="genhead"><div><h1>${t('brandsTitle')}</h1><p>${t('brandsLead')}</p></div></div>
+    ${carFind('cf-brand', t('brandSearch'))}
+    <div class="brandwall brandwall--all" data-clist>${D.brands.map(b => `<a href="${link('masini.html', { vehicle_make: b.n, vehicle_type: type })}" data-ckey="${esc(b.n.toLowerCase())}" aria-label="${esc(b.n)}">${logo(b.n)}<span aria-hidden="true">${esc(b.n)}</span></a>`).join('')}</div>
+    <p class="cnone" data-cnone hidden>${t('noBrand')}</p>
+  </div>`;
+}
+function pageModels(make, type) {
+  const yrs = Object.fromEntries((D.models[make] || []).map(([n, f, to]) => [String(n), [f, to >= YEAR_NOW ? null : to]]));
+  const names = [...new Set(modelsFor(make, type))].sort((x, y) => x.localeCompare(y, undefined, { numeric: true }));
+  const cnt = md => PRODUCTS.filter(p => p.type === type && fitsCar(p, { make, model: md })).length;
+  document.title = `${t('modelTitle', { make })} – Bonbila Auto`;
+  return `<div class="wrap">
+    ${carCrumbs(type, [[make]])}
+    ${carSteps(1, make, null, type)}
+    <div class="genhead">${logo(make)}<div><h1>${esc(t('modelTitle', { make }))}</h1><p>${t('modelLead', { n: names.length })}</p></div></div>
+    ${carFind('cf-model', t('modelFind'))}
+    <ul class="models" data-clist>${names.map(n => { const y = yrs[n], c = cnt(n); return `<li data-ckey="${esc(n.toLowerCase())}"><a class="model" href="${link('masini.html', { vehicle_make: make, vehicle_model: n, vehicle_type: type })}">
+      <b>${esc(n)}</b>${y ? `<small>${esc(yearsLabel(y[0], y[1]))}</small>` : ''}${c ? `<span class="badge badge--ok">${nprod(c)}</span>` : ''}${icon('right', 'model__go')}</a></li>`; }).join('')}</ul>
+    <p class="cnone" data-cnone hidden>${t('modelNone')}</p>
+    <div class="vinhelp">${icon('doc')}<p>${t('vinHelp')}</p><a class="btn btn--ghost btn--sm" href="index.html#request" style="margin-left:auto">${t('vinLink')}</a></div>
+  </div>`;
+}
 function pageMasini() {
-  const make = params.get('vehicle_make') || 'Ford', model = params.get('vehicle_model') || 'Kuga', type = params.get('vehicle_type') || 'wipers', year = +params.get('year') || null;
+  const make = params.get('vehicle_make'), model = params.get('vehicle_model'), type = params.get('vehicle_type') || 'wipers', year = +params.get('year') || null;
+  if (!make) return pageBrands(type);
+  if (!model) return pageModels(make, type);
+  document.title = `${t('genTitle', { car: make + ' ' + model })} – Bonbila Auto`;
   const gens = D.gens[make + '|' + model];
   const car = `${make} ${model}`;
   const groups = gens ? [...new Set(gens.map(g => g.name.split(' - ')[0]))] : [];
   const cnt = g => PRODUCTS.filter(p => p.type === type && fitsCar(p, { make, model, gen: g.name })).length;
   const sorted = gens ? [...gens].sort((a, b) => year ? ((year >= b.from && year <= (b.to || YEAR_NOW)) - (year >= a.from && year <= (a.to || YEAR_NOW))) : 0) : [];
   return `<div class="wrap">
-    <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">${t('home')}</a>${icon('right')}<a href="${link('categorie.html', { vehicle_type: type })}">${type === 'bulbs' ? t('bulbsTitle') : t('wipersTitle')}</a>${icon('right')}<span aria-current="page">${esc(car)}</span></nav>
-    <ol class="stepper mt16" aria-label="${t('chooseCar')}">
-      <li class="done"><a href="index.html#finder"><span class="n">${icon('check', 'ico--sm')}</span>${logo(make)}<span class="st-t">${esc(make)}</span></a></li>
-      <li class="done"><a href="index.html#finder"><span class="n">${icon('check', 'ico--sm')}</span><span class="st-t">${esc(model)}</span></a></li>
-      <li class="now" aria-current="step"><span class="n">3</span><span class="st-t">${t('stGen')}</span></li>
-      <li><span class="n">4</span><span class="st-t">${t('stProducts')}</span></li>
-    </ol>
+    ${carCrumbs(type, [[make, link('masini.html', { vehicle_make: make, vehicle_type: type })], [model]])}
+    ${carSteps(2, make, model, type)}
     <div class="genhead">${logo(make)}<div><h1>${esc(t('genTitle', { car }))}</h1><p>${t('genLead')}</p></div></div>
     ${groups.length > 1 ? `<div class="quick" role="group" aria-label="${t('cfGen')}"><button type="button" class="chip chip--plain" data-grp="" aria-pressed="true">${t('genAll')} <span class="muted">${gens.length}</span></button>${groups.map(g => `<button type="button" class="chip chip--plain" data-grp="${esc(g)}" aria-pressed="false">${esc(g)}</button>`).join('')}</div>` : ''}
     ${gens ? `<div class="gens">${sorted.map((g, i) => { const n = cnt(g); const yr = year && year >= g.from && year <= (g.to || YEAR_NOW);
@@ -1355,6 +1389,12 @@ function pageMasini() {
   </div>`;
 }
 function bindMasini() {
+  const cf = qs('[data-cfind]');
+  if (cf) cf.addEventListener('input', () => {
+    const q = cf.value.trim().toLowerCase(); let n = 0;
+    qsa('[data-clist] [data-ckey]').forEach(el => { const on = !q || el.dataset.ckey.includes(q); el.hidden = !on; n += on; });
+    qs('[data-cnone]').hidden = n > 0;
+  });
   qsa('[data-grp]').forEach(b => b.addEventListener('click', () => {
     qsa('[data-grp]').forEach(x => x.setAttribute('aria-pressed', x === b));
     qsa('.gen').forEach(g => { g.hidden = b.dataset.grp && g.dataset.g !== b.dataset.grp; });
