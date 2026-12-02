@@ -138,3 +138,7 @@ node build.mjs           # regenerates the 36 HTML shells (9 pages, RO + DE, v1 
 
 `assets/js/data.js` holds a snapshot of products, prices and vehicles from the preview store (Store API) and the theme's vehicle list. `assets/js/i18n.js` holds all RO and DE texts, and `assets/js/app.js` holds the components.
 Car logos come from [car-logos-dataset](https://github.com/filippofilip95/car-logos-dataset). The make/model list comes from [vehicle-makes-models](https://github.com/gor3a/vehicle-makes-models) (ODbL).
+
+## Review page (feedback with pinned notes)
+
+`review/` is the page the client uses to leave feedback: the v2 prototype in a desktop, tablet or phone frame, with notes pinned to elements and saved per page, device and language. It only works with a key in the link (`review/?k=…`); the keys are kept outside this repo. The code comes from `~/Documents/Claude/review-tool` (copy it in with `node tools/install.mjs ../bonbila-redesign/review`), the notes live in a Cloudflare Worker + D1 database.

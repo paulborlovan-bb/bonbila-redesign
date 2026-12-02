@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Bonbila redesign – review</title>
+<link rel="stylesheet" href="review.css">
+</head>
+<body>
+<script>
+// Review page for the Bonbila redesign (v2). Code: review.js + review.css from ~/Documents/Claude/review-tool.
+window.REVIEW = {
+  project: 'bonbila',
+  title: 'Bonbila redesign',
+  api: /^(127\.0\.0\.1|localhost)$/.test(location.hostname) ? 'http://127.0.0.1:8787' : 'https://design-review.design-review-worker.workers.dev',
+  base: '../v2/',
+  langs: { ro: '', de: 'de/', en: 'en/' },
+  defaultLang: 'ro',
+  ui: 'ro',
+  pages: [
+    { p: 'index.html', ro: 'Acasă', en: 'Home' },
+    { p: 'magazin.html', ro: 'Magazin', en: 'Shop' },
+    { p: 'categorie.html?vehicle_type=wipers', ro: 'Ștergătoare', en: 'Wipers' },
+    { p: 'categorie.html?vehicle_type=bulbs', ro: 'Becuri', en: 'Bulbs' },
+    { p: 'masini.html', ro: 'Mașini (toate mărcile)', en: 'Cars (all makes)' },
+    { p: 'masini.html?vehicle_make=Dacia&vehicle_type=wipers', ro: 'Pagina unei mărci (Dacia)', en: 'Brand page (Dacia)' },
+    { p: 'produs.html?id=2172', ro: 'Produs', en: 'Product' },
+    { p: 'cos.html', ro: 'Coș', en: 'Basket' },
+    { p: 'checkout.html', ro: 'Finalizare comandă', en: 'Checkout' },
+    { p: 'cont.html', ro: 'Contul meu', en: 'My account' },
+    { p: 'contact.html', ro: 'Contact', en: 'Contact' },
+    { p: 'info.html', ro: 'Informații', en: 'Information' },
+    { p: 'ghiduri.html', ro: 'Ghiduri', en: 'Guides' },
+    { p: 'parasolar.html', ro: 'Parasolar', en: 'Sunshade' },
+  ],
+};
+</script>
+<script src="review.js"></script>
+</body>
+</html>
