@@ -142,6 +142,8 @@ function langHref(l) {
 }
 /* design versions side by side: v1 at the root, v2 (bold) in /v2/ – same file names and query */
 function verHref(v2) { return ROOT + (v2 ? 'v2/' : '') + (LANG === 'ro' ? '' : LANG + '/') + (location.pathname.split('/').pop() || 'index.html') + location.search; }
+/* hidden since the client picked v2 (2 Dec 2026); set SHOW_VERSIONS to true to bring the footer switch back */
+const SHOW_VERSIONS = false;
 function verSwitch() {
   return `<nav class="vswitch" aria-label="${t('v2Ver')}"><span>${t('v2Ver')}</span><a href="${V2 ? verHref(false) : '#'}" ${V2 ? '' : 'aria-current="true"'}>${t('v2V1')}</a><a href="${V2 ? '#' : verHref(true)}" ${V2 ? 'aria-current="true"' : ''}>${t('v2V2')}</a></nav>`;
 }
@@ -327,7 +329,7 @@ function footer() {
         <div class="footer__legal mt16"><a href="https://anpc.ro/ce-este-sal/" rel="noopener">${t('anpc')}</a><a href="https://ec.europa.eu/consumers/odr" rel="noopener">${t('sol')}</a></div>
       </div>
     </div>
-    <div class="wrap footer__bottom"><span>${t('rights')}</span>${verSwitch()}<span>${t('odbl', { a: '<a href="https://github.com/gor3a/vehicle-makes-models" rel="noopener">vehicle-makes-models</a>' })}</span></div>
+    <div class="wrap footer__bottom"><span>${t('rights')}</span>${SHOW_VERSIONS ? verSwitch() : ''}<span>${t('odbl', { a: '<a href="https://github.com/gor3a/vehicle-makes-models" rel="noopener">vehicle-makes-models</a>' })}</span></div>
   </footer>
   <a class="wa" href="https://wa.me/40771147147" rel="noopener" aria-label="${t('waAria')}"><span class="wa__t"><small>${t('waAsk')}</small><b>${t('waTalk')}</b></span><span class="wa__b">${WA_ICON}</span></a>`;
 }
