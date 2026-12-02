@@ -499,7 +499,9 @@
     (fdoc.body || fdoc.documentElement).appendChild(host);
     const st = fdoc.createElement('style');
     st.id = '__review-style';
-    st.textContent = 'html[data-rv-comment],html[data-rv-comment] *{cursor:crosshair!important}';
+    // disabled fields and embedded frames swallow clicks, so in comment mode the click goes to their container
+    st.textContent = 'html[data-rv-comment],html[data-rv-comment] *{cursor:crosshair!important}'
+      + 'html[data-rv-comment] :disabled,html[data-rv-comment] iframe,html[data-rv-comment] embed,html[data-rv-comment] object{pointer-events:none!important}';
     fdoc.head.appendChild(st);
     ov = { host, root, hl: root.querySelector('.hl'), flash: root.querySelector('.flash'), pins: root.querySelector('.pins'), els: new Map(), btns: new Map() };
     fdoc.documentElement.toggleAttribute('data-rv-comment', S.mode === 'comment');
@@ -511,6 +513,15 @@
     while (t.ownerSVGElement) t = t.ownerSVGElement;
     if (t === fdoc.documentElement) t = fdoc.body;
     return t;
+  }
+  // the element under the pointer, including a disabled field or embedded frame inside the container that got the event
+  function pick(t, x, y) {
+    const el = anchorOf(t);
+    if (!el) return null;
+    const inside = [...el.querySelectorAll(':disabled, iframe, embed, object')].find(d => {
+      const r = d.getBoundingClientRect(); return r.width && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+    });
+    return inside || el;
   }
   function selectorFor(el) {
     const parts = [];
@@ -549,7 +560,7 @@
     ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'dblclick', 'auxclick', 'contextmenu', 'submit'].forEach(t => fwin.addEventListener(t, block, true));
     fwin.addEventListener('pointermove', e => {
       if (S.mode !== 'comment' || ours(e) || e.pointerType === 'touch') { if (ov && S.mode !== 'comment') ov.hl.hidden = true; return; }
-      const el = anchorOf(e.target); if (!el) return;
+      const el = pick(e.target, e.clientX, e.clientY); if (!el) return;
       box(ov.hl, el.getBoundingClientRect());
     }, true);
     fdoc.documentElement.addEventListener('mouseleave', () => { if (ov) ov.hl.hidden = true; });
@@ -589,7 +600,7 @@
   }
 
   function place(e) {
-    const el = anchorOf(e.target);
+    const el = pick(e.target, e.clientX, e.clientY);
     if (!el) return;
     const r = el.getBoundingClientRect();
     const fx = r.width ? Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) : 0.5;
