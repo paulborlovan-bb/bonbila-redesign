@@ -1291,3 +1291,118 @@ ul.ticks .ico{color:var(--ok);margin-top:3px;flex:none}
 .aclogin .btn{justify-self:start}
 .aclogin h2{font-size:24px}
 @media (min-width:900px){.aclogin .panel{padding:32px}}
+
+/* ==========================================================================
+   Round 6 (Dec 2026): info pages, guides, sunshade page, discount code, order confirmation, cookie consent
+   ========================================================================== */
+/* info pages: account-style side nav + one readable column */
+.infogrid{margin-bottom:24px}
+.prose{padding:22px;display:grid;gap:26px;min-width:0}
+@media (min-width:900px){.prose{padding:36px 40px}}
+.prose section{display:grid;gap:10px;max-width:68ch}
+.prose h2{font-size:clamp(21px,2vw,25px);letter-spacing:-.02em;line-height:1.2}
+.prose p,.prose li{color:var(--ink-2);font-size:16.5px;line-height:1.62}
+.prose ul{display:grid;gap:8px;padding-left:0;list-style:none}
+.prose li{position:relative;padding-left:22px}
+.prose li::before{content:"";position:absolute;left:4px;top:.66em;width:7px;height:7px;border-radius:2px;background:var(--brand)}
+.prose .proto{margin-top:0}
+.prose__cta{display:flex;flex-wrap:wrap;gap:8px}
+.tipbox{display:flex;gap:10px;align-items:flex-start;padding:14px 16px;border-radius:var(--r-md);background:var(--brand-soft);color:var(--ink)!important;font-size:15.5px!important}
+.tipbox .ico{flex:none;margin-top:3px}
+.askbox{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 32px;margin:0 0 72px;padding:26px;border-radius:var(--r-xl);background:var(--night);color:#fff}
+.askbox h2{font-size:clamp(22px,2.4vw,30px);letter-spacing:-.03em}
+.askbox p{margin-top:6px;color:rgba(255,255,255,.75);max-width:52ch}
+.askbox__btns{display:flex;flex-wrap:wrap;gap:8px}
+.askbox .btn--ghost{color:#fff;border-color:rgba(255,255,255,.28)}
+/* guides list + article */
+.guides--page{margin-bottom:40px}
+.guide--big p{margin-top:8px;color:var(--ink-2);font-size:15px;line-height:1.5}
+.gart{margin-bottom:48px}
+.gart__head{display:grid;gap:20px;align-items:center;padding:14px 0 28px}
+@media (min-width:900px){.gart__head{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:40px}}
+.gart__meta{display:inline-flex;align-items:center;gap:8px;font:500 14px/1 var(--f-data);color:var(--ink-3)}
+.gart h1{margin-top:12px;font-size:clamp(32px,4.4vw,54px);letter-spacing:-.04em;line-height:1.04;text-wrap:balance}
+.gart__lead{margin-top:14px;color:var(--ink-2);font-size:18px;line-height:1.55;max-width:56ch}
+.gart__img{display:grid;place-items:center;aspect-ratio:16/10;border-radius:var(--r-xl);background:var(--tile);overflow:hidden}
+.gart__img img{width:62%;mix-blend-mode:multiply}
+.gart__body{display:grid;gap:24px;align-items:start}
+@media (min-width:1000px){.gart__body{grid-template-columns:minmax(0,1fr) 320px;gap:40px}.gcta{position:sticky;top:calc(var(--header-h) + 16px)}}
+.gart .prose{padding:0}
+.gcta{padding:22px;display:grid;gap:12px}
+.gcta__ico{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:var(--brand);color:#0B0E1A}
+.gcta h2{font-size:21px;letter-spacing:-.02em;line-height:1.2}
+.gcta p{color:var(--ink-2);font-size:15.5px}
+.gmore{margin-bottom:56px}
+/* sunshade page */
+.sunpg{display:grid;gap:56px;margin:40px auto 72px}
+.sunpg .shead{margin-bottom:20px}
+.sunf{display:grid;gap:12px}
+@media (min-width:800px){.sunf{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}
+.sunf .panel{padding:22px;display:grid;gap:8px;align-content:start}
+.sunf__ico{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--brand);color:#0B0E1A;margin-bottom:6px}
+.sunf h3{font-size:19px;letter-spacing:-.01em}
+.sunf p{color:var(--ink-2);font-size:15.5px;line-height:1.55}
+.sunsteps{display:grid;gap:12px;list-style:none;padding:0;margin:0;counter-reset:none}
+@media (min-width:800px){.sunsteps{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}
+.sunsteps li{display:flex;gap:14px;align-items:flex-start;padding:20px}
+.sunsteps__n{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;border:1.5px solid var(--brand);font:600 16px/1 var(--f-data);color:var(--brand)}
+.sunsteps p{color:var(--ink-2);font-size:15.5px;line-height:1.55;margin-top:6px}
+.sungrid{display:grid;gap:16px}
+@media (min-width:900px){.sungrid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}}
+.sunfit,.notify{padding:26px;display:grid;gap:12px;align-content:start}
+.sunfit h2,.notify h2{font-size:clamp(22px,2.2vw,28px);letter-spacing:-.03em}
+.sunfit p,.notify>p{color:var(--ink-2)}
+.notify{border:1px solid var(--brand)}
+.notify__form{display:grid;gap:12px}
+.notify .success__ico{margin-bottom:4px}
+.faq{display:grid;gap:8px;max-width:820px}
+.faq h2{font-size:clamp(26px,3vw,38px);letter-spacing:-.035em;margin-bottom:12px}
+.faq__i{background:var(--surface);border-radius:var(--r-md);border:1px solid var(--line)}
+.faq__i summary{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 20px;cursor:pointer;list-style:none;font-weight:600;font-size:17px}
+.faq__i summary::-webkit-details-marker{display:none}
+.faq__i summary .ico{flex:none;transition:transform .25s var(--ease)}
+.faq__i[open] summary .ico{transform:rotate(180deg)}
+.faq__i p{padding:0 20px 18px;color:var(--ink-2);line-height:1.6}
+.faq__i summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--r-md)}
+/* discount code */
+.coupon{flex-wrap:wrap}
+.coupon .input{flex:1 1 160px;min-width:0}
+.coupon .ferr{flex-basis:100%}
+.coupon--on{align-items:center;gap:10px;padding:12px 14px;border-radius:var(--r-md);background:var(--ok-soft);color:var(--ink)}
+.coupon--on .ico{color:var(--ok)}
+.coupon--on span{flex:1}
+.coupon--on .link{background:none;border:0;padding:0;font:inherit;font-size:14.5px;color:inherit;cursor:pointer}
+.srow--disc span:last-child{color:var(--ok);font-weight:600}
+/* order confirmation */
+.odone{grid-column:1/-1;display:grid;gap:20px;margin-bottom:24px}
+.odone__head{display:flex;gap:18px;align-items:flex-start}
+.odone__head .success__ico{flex:none}
+.odone__n{font:600 14px/1 var(--f-data);color:var(--ink-3);letter-spacing:.02em}
+.odone__head h2{margin-top:8px;font-size:clamp(26px,3.2vw,40px);letter-spacing:-.035em;line-height:1.08}
+.odone__head p:last-child{margin-top:8px;color:var(--ink-2)}
+.odone__grid{display:grid;gap:16px}
+@media (min-width:900px){.odone__grid{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:start}}
+.odone__box{padding:22px;display:grid;gap:12px}
+.odone__box h3{font-size:19px}
+.odone__steps{display:grid;gap:12px;list-style:none;padding:0;margin:0}
+.odone__steps li{display:flex;gap:12px;align-items:flex-start;color:var(--ink-2)}
+.odone__steps .ico{flex:none;margin-top:2px;color:var(--brand)}
+.odone__btns{display:flex;flex-wrap:wrap;gap:8px}
+@media (max-width:599px){.odone__head{flex-direction:column;gap:12px}.odone__btns .btn{flex:1 1 100%}}
+.aclogin--one{max-width:560px}
+@media (min-width:900px){.aclogin--one{grid-template-columns:minmax(0,1fr)}}
+/* footer button that looks like the other footer links */
+.footer__lnk{display:inline-block;padding:6px 0;background:none;border:0;font:inherit;color:var(--ink-2);cursor:pointer;text-align:left}
+.footer__lnk:hover{color:#fff}
+/* cookie consent: small card bottom-left, a sheet on phones; never covers the whole page */
+.ck{position:fixed;z-index:190;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));display:grid;gap:14px;padding:18px;border-radius:var(--r-lg);background:var(--surface);color:var(--ink);border:1px solid var(--line-2);box-shadow:0 30px 60px -24px rgba(0,0,0,.55);opacity:0;transform:translateY(16px);transition:opacity .3s var(--ease),transform .3s var(--ease)}
+.ck.is-on{opacity:1;transform:none}
+@media (min-width:700px){.ck{right:auto;max-width:440px;left:24px;bottom:24px}}
+.ck b{font-size:16.5px}
+.ck p{margin-top:6px;color:var(--ink-2);font-size:14.5px;line-height:1.5}
+.ck__btns{display:flex;gap:8px;flex-wrap:wrap}
+.ck__btns .btn{flex:1}
+body.has-mbar .ck{bottom:calc(88px + env(safe-area-inset-bottom))}
+@media (prefers-reduced-motion:reduce){.ck{transition:none}}
+.aclogin .link{display:inline-flex;align-items:center;gap:6px;justify-self:start}
+@media (min-width:1000px){.gmore .grid{grid-template-columns:repeat(4,minmax(0,1fr))}}

@@ -595,3 +595,9 @@ h3,h4{font-stretch:100%;font-weight:500;letter-spacing:-.015em}
 @view-transition{navigation:auto}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.7s;animation-timing-function:cubic-bezier(.45,0,.2,1)}
 @media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
+
+/* round 6 pages in the dark theme */
+.gart__img{background:var(--studio)}
+.askbox{background:var(--surface);border:1px solid var(--line);color:var(--ink)}
+.notify{border-color:rgba(255,194,14,.45)}
+.footer__lnk{color:var(--ink-2)}

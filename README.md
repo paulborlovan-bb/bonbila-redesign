@@ -38,7 +38,7 @@ Earlier v2 rounds ("Bold", then a calmer pass) are in git history (commits c8b7f
 The footer of both versions has a "Varianta de design: Clasic | Modern" switch (DE: "Klassisch | Modern"). Technically, `build.mjs` writes the v2 pages to `/v2/` and `/v2/de/` (`<html data-v="2">`), and generates `assets/css/v2.css` from `style.css` (dark token mapping) plus `assets/css/v2-bold.css`. So edit those two files, not `v2.css`. In `app.js`, only the homepage branches (`pageHomeV2()` with `sunScene()`, `bindBeam()`, `bindSun()` and `finderHome({ big: true })`); every other page is shared. New in round 3: `pageContact()`, `pageAccount()` with the `ACP` panel renderers, `mountGrid()`, `addrFields()` and a generic `validate(form)`; `FREE_SHIP = 500` and `SHIP_COST = 15`. Light mode lives in the `[data-theme=light]` block of `v2-bold.css`; `build.mjs` writes `data-theme="light"` on the v2 home only. The hero drawing is `wiperDrawing()` + `bindHeroDraw()` in `app.js` and the `.wd` rules in `v2-bold.css`.
 
 **Live:** https://paulborlovan-bb.github.io/bonbila-redesign/ · German: https://paulborlovan-bb.github.io/bonbila-redesign/de/
-**Live, version 2 (the one the client picked: light home, dark subpages):** https://paulborlovan-bb.github.io/bonbila-redesign/v2/ · German: https://paulborlovan-bb.github.io/bonbila-redesign/v2/de/
+**Live, version 2 (the one the client picked: light home, dark subpages):** https://paulborlovan-bb.github.io/bonbila-redesign/v2/ · German: https://paulborlovan-bb.github.io/bonbila-redesign/v2/de/ · English: https://paulborlovan-bb.github.io/bonbila-redesign/v2/en/
 
 | Page | Romanian | German | Matches on the WP site |
 |---|---|---|---|
@@ -54,6 +54,19 @@ The footer of both versions has a "Varianta de design: Clasic | Modern" switch (
 
 Demo cars with generation photos: Ford Kuga, Dacia Logan / Duster / Sandero, VW Golf / Passat, Skoda Octavia, BMW 3 Series, Renault Clio, Toyota Corolla, Mercedes-Benz C-Class, Audi A4, Opel Astra, Hyundai Tucson.
 Every other make or model still works and falls back to "all generations".
+
+## Round 6 (2 Dec 2026): every flow finished, English added
+
+Before sending the prototype to the client every page state was crawled (all links, then every button clicked) and the dead ends were built:
+
+- **English** in `/en/` and `/v2/en/` next to Romanian and German (language switch RO | DE | EN in the top bar, menu and footer). Strings: the `en` block in `i18n.js` (UK English, "basket", prices in € like German at the demo rate, € in front); product names: `en` in `data.js`.
+- **Info pages** `info.html?p=about|shipping|payment|returns|privacy|terms|cookies`, one template with the account-style side nav; texts in `assets/js/content.js` (`BB_CONTENT`, ro/de/en). Privacy, terms and cookies carry a "placeholder text" note until Bonbila's lawyer sends the final text. Footer, checkout terms and the register form link here.
+- **Guides** `ghiduri.html` (list) and `ghiduri.html?g=g1|g2|g3` (article with a "find the parts for your car" box, recommended products and more guides). Home cards, menu and footer link here.
+- **Sunshade page** `parasolar.html`: the home banner (now `sunBanner()`) at the top, then what makes it different, fitting steps, "does it fit my car", a "tell me when it's available" email form and questions. Price, sizes and launch date are still open, so there is no buy button yet.
+- **Discount code** in the basket (demo code `BONBILA10` = −10 %, wrong codes get an inline error), carried into checkout and the order.
+- **Order confirmation**: order number, "what happens next", the order summary and "view the order in your account"; basket and code are cleared and the order appears first in Contul meu › Comenzi (`bb_orders` in localStorage).
+- **Forgotten password**: `cont.html?panel=lost-password` with a sent state.
+- **Cookie consent**: small card bottom-left (sheet on phones), "Doar necesare" / "Accept toate", "Setări cookies" in the footer opens it again (`bb_ck`).
 
 ## Component map (what we keep → how it looks now)
 

@@ -10,11 +10,12 @@
 <meta name="format-detection" content="telephone=no">
 <link rel="alternate" hreflang="ro" href="https://paulborlovan-bb.github.io/bonbila-redesign/v2/masini.html">
 <link rel="alternate" hreflang="de" href="https://paulborlovan-bb.github.io/bonbila-redesign/v2/de/masini.html">
+<link rel="alternate" hreflang="en" href="https://paulborlovan-bb.github.io/bonbila-redesign/v2/en/masini.html">
 <link rel="icon" type="image/png" href="../assets/img/favicon.png">
 <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
 <link rel="preload" href="../assets/fonts/archivo-latin-wdth-wght.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/css/v2.css">
-<script>/* page transition only between the light home and the night subpages: remember the theme we leave, skip when it stays the same */(()=>{const k='bb_vt',th=document.documentElement.dataset.theme||'night';addEventListener('pageswap',e=>{if(e.viewTransition)try{sessionStorage.setItem(k,th)}catch(_){}});addEventListener('pagereveal',e=>{if(!e.viewTransition)return;let f=null;try{f=sessionStorage.getItem(k)}catch(_){}if(f===th)e.viewTransition.skipTransition()})})()</script>
+<script>/* page transition only between the light home and the night subpages: remember the theme we leave, skip when it stays the same */(()=>{const k='bb_vt',th=document.documentElement.dataset.theme||'night';addEventListener('pageswap',e=>{if(e.viewTransition)try{sessionStorage.setItem(k,th)}catch(_){}});addEventListener('pagereveal',e=>{if(!e.viewTransition)return;let f=null;try{f=sessionStorage.getItem(k)}catch(_){}if(f===th){const v=e.viewTransition;[v.ready,v.finished,v.updateCallbackDone].forEach(x=>x&&x.catch(()=>{}));v.skipTransition()}})})()</script>
 <script src="../assets/js/data.js" defer></script>
 <script src="../assets/js/i18n.js" defer></script>
 <script src="../assets/js/app.js" defer></script>

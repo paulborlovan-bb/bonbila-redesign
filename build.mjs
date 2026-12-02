@@ -1,5 +1,5 @@
-// Generates the HTML shells: Romanian at the root, German in /de/ (same file names).
-// Version 2 ("bold", dark) gets the same pages in /v2/ and /v2/de/ and its own stylesheet,
+// Generates the HTML shells: Romanian at the root, German in /de/, English in /en/ (same file names).
+// Version 2 ("bold", dark) gets the same pages in /v2/, /v2/de/ and /v2/en/ and its own stylesheet,
 // assets/css/v2.css, generated here from style.css + assets/css/v2-bold.css.
 // node build.mjs
 import { writeFile, mkdir, readFile } from 'node:fs/promises';
@@ -11,41 +11,63 @@ const BASE = 'https://paulborlovan-bb.github.io/bonbila-redesign/';
 const PAGES = [
   { file: 'index.html', page: 'home',
     ro: ['Bonbila Auto – becuri și ștergătoare potrivite pentru mașina ta', 'Alege marca și modelul mașinii și vezi doar becurile și ștergătoarele compatibile. Livrare rapidă în toată România.'],
-    de: ['Bonbila Auto – Autolampen und Scheibenwischer passend zu Ihrem Auto', 'Marke und Modell wählen und nur passende Lampen und Wischer sehen. Schneller Versand.'] },
+    de: ['Bonbila Auto – Autolampen und Scheibenwischer passend zu Ihrem Auto', 'Marke und Modell wählen und nur passende Lampen und Wischer sehen. Schneller Versand.'],
+    en: ['Bonbila Auto – bulbs and wipers that fit your car', 'Choose your car’s make and model and see only the bulbs and wipers that fit. Fast delivery.'] },
   { file: 'categorie.html', page: 'category',
     ro: ['Catalog – Bonbila Auto', 'Ștergătoare și becuri auto, filtrate după mașina ta.'],
-    de: ['Katalog – Bonbila Auto', 'Scheibenwischer und Autolampen, gefiltert nach Ihrem Fahrzeug.'] },
+    de: ['Katalog – Bonbila Auto', 'Scheibenwischer und Autolampen, gefiltert nach Ihrem Fahrzeug.'],
+    en: ['Catalogue – Bonbila Auto', 'Windscreen wipers and car bulbs, filtered by your car.'] },
   { file: 'masini.html', page: 'masini',
     ro: ['Alege generația mașinii – Bonbila Auto', 'Alege generația sau caroseria mașinii tale pentru produse 100% compatibile.'],
-    de: ['Fahrzeuggeneration wählen – Bonbila Auto', 'Wählen Sie Generation oder Karosserie Ihres Fahrzeugs für passende Produkte.'] },
+    de: ['Fahrzeuggeneration wählen – Bonbila Auto', 'Wählen Sie Generation oder Karosserie Ihres Fahrzeugs für passende Produkte.'],
+    en: ['Choose your car – Bonbila Auto', 'Choose your car’s generation or body type for products that fit.'] },
   { file: 'produs.html', page: 'product',
     ro: ['Produs – Bonbila Auto', 'Detalii produs, compatibilitate și livrare.'],
-    de: ['Produkt – Bonbila Auto', 'Produktdetails, Kompatibilität und Versand.'] },
+    de: ['Produkt – Bonbila Auto', 'Produktdetails, Kompatibilität und Versand.'],
+    en: ['Product – Bonbila Auto', 'Product details, fit and delivery.'] },
   { file: 'cos.html', page: 'cart',
     ro: ['Coșul meu – Bonbila Auto', 'Coșul de cumpărături.'],
-    de: ['Warenkorb – Bonbila Auto', 'Ihr Warenkorb.'] },
+    de: ['Warenkorb – Bonbila Auto', 'Ihr Warenkorb.'],
+    en: ['Your basket – Bonbila Auto', 'Your shopping basket.'] },
   { file: 'magazin.html', page: 'shop',
     ro: ['Magazin – Bonbila Auto', 'Toate produsele Bonbila Auto: becuri auto și ștergătoare dedicate.'],
-    de: ['Shop – Bonbila Auto', 'Alle Produkte von Bonbila Auto: Autolampen und fahrzeugspezifische Wischer.'] },
+    de: ['Shop – Bonbila Auto', 'Alle Produkte von Bonbila Auto: Autolampen und fahrzeugspezifische Wischer.'],
+    en: ['Shop – Bonbila Auto', 'All Bonbila Auto products: car bulbs and vehicle-specific wipers.'] },
   { file: 'contact.html', page: 'contact',
     ro: ['Contact – Bonbila Auto', 'Telefon, email, WhatsApp, program și sediul Bonbila Auto din Vladimirescu, Arad.'],
-    de: ['Kontakt – Bonbila Auto', 'Telefon, E-Mail, WhatsApp, Öffnungszeiten und Firmensitz von Bonbila Auto in Vladimirescu, Arad.'] },
+    de: ['Kontakt – Bonbila Auto', 'Telefon, E-Mail, WhatsApp, Öffnungszeiten und Firmensitz von Bonbila Auto in Vladimirescu, Arad.'],
+    en: ['Contact – Bonbila Auto', 'Phone, email, WhatsApp, opening hours and the Bonbila Auto office in Vladimirescu, Arad.'] },
   { file: 'cont.html', page: 'account',
     ro: ['Contul meu – Bonbila Auto', 'Comenzi, mașini salvate, favorite, adrese, retururi și cereri.'],
-    de: ['Mein Konto – Bonbila Auto', 'Bestellungen, gespeicherte Fahrzeuge, Merkliste, Adressen, Rücksendungen und Anfragen.'] },
+    de: ['Mein Konto – Bonbila Auto', 'Bestellungen, gespeicherte Fahrzeuge, Merkliste, Adressen, Rücksendungen und Anfragen.'],
+    en: ['My account – Bonbila Auto', 'Orders, saved cars, favourites, addresses, returns and requests.'] },
   { file: 'checkout.html', page: 'checkout',
     ro: ['Finalizare comandă – Bonbila Auto', 'Date de livrare și plată.'],
-    de: ['Kasse – Bonbila Auto', 'Liefer- und Zahlungsdaten.'] },
+    de: ['Kasse – Bonbila Auto', 'Liefer- und Zahlungsdaten.'],
+    en: ['Checkout – Bonbila Auto', 'Delivery and payment details.'] },
+  { file: 'info.html', page: 'info', content: true,
+    ro: ['Informații – Bonbila Auto', 'Despre Bonbila Auto, livrare, plată, retur, termeni și confidențialitate.'],
+    de: ['Informationen – Bonbila Auto', 'Über Bonbila Auto, Versand, Zahlung, Rückgabe, AGB und Datenschutz.'],
+    en: ['Information – Bonbila Auto', 'About Bonbila Auto, delivery, payment, returns, terms and privacy.'] },
+  { file: 'ghiduri.html', page: 'guides', content: true,
+    ro: ['Ghiduri – Bonbila Auto', 'Sfaturi scurte despre becuri auto și ștergătoare, înainte să comanzi.'],
+    de: ['Ratgeber – Bonbila Auto', 'Kurze Tipps zu Autolampen und Scheibenwischern vor der Bestellung.'],
+    en: ['Guides – Bonbila Auto', 'Short tips on car bulbs and wipers before you order.'] },
+  { file: 'parasolar.html', page: 'sun', content: true,
+    ro: ['Parasolar parbriz Bonbila – Bonbila Auto', 'Parasolarul Bonbila se întinde pe exteriorul parbrizului și se prinde din interior, prin uși.'],
+    de: ['Bonbila Sonnenschutz für die Frontscheibe – Bonbila Auto', 'Der Bonbila Sonnenschutz liegt außen auf der Frontscheibe und wird innen durch die Türen befestigt.'],
+    en: ['Bonbila windscreen sunshade – Bonbila Auto', 'The Bonbila sunshade sits on the outside of the windscreen and is held from inside, through the doors.'] },
 ];
 
 const NOSCRIPT = {
   ro: 'Pentru acest prototip este nevoie de JavaScript. Pe site-ul WordPress aceleași componente funcționează și fără.',
   de: 'Für diesen Prototyp wird JavaScript benötigt. Auf der WordPress-Seite funktionieren dieselben Komponenten auch ohne.',
+  en: 'This prototype needs JavaScript. On the WordPress site the same components also work without it.',
 };
 
 // v2: the home is light ("LED day") with a night hero and light simulator; every other page stays night (client, Dec 2026)
 const shell = (p, lang, v2 = false) => {
-  const r = (v2 ? '../' : '') + (lang === 'de' ? '../' : '');
+  const r = (v2 ? '../' : '') + (lang === 'ro' ? '' : '../');
   const dir = v2 ? 'v2/' : '';
   const [title, desc] = p[lang];
   const fonts = v2 ? ['archivo-latin-wdth-wght.woff2'] : ['outfit-latin-wght-normal.woff2', 'barlow-latin-400-normal.woff2'];
@@ -61,13 +83,14 @@ const shell = (p, lang, v2 = false) => {
 <meta name="format-detection" content="telephone=no">
 <link rel="alternate" hreflang="ro" href="${BASE}${dir}${p.file}">
 <link rel="alternate" hreflang="de" href="${BASE}${dir}de/${p.file}">
+<link rel="alternate" hreflang="en" href="${BASE}${dir}en/${p.file}">
 <link rel="icon" type="image/png" href="${r}assets/img/favicon.png">
 <link rel="apple-touch-icon" href="${r}assets/img/apple-touch-icon.png">
 ${fonts.map(f => `<link rel="preload" href="${r}assets/fonts/${f}" as="font" type="font/woff2" crossorigin>`).join('\n')}
 <link rel="stylesheet" href="${r}assets/css/${v2 ? 'v2' : 'style'}.css">
-${v2 ? `<script>/* page transition only between the light home and the night subpages: remember the theme we leave, skip when it stays the same */(()=>{const k='bb_vt',th=document.documentElement.dataset.theme||'night';addEventListener('pageswap',e=>{if(e.viewTransition)try{sessionStorage.setItem(k,th)}catch(_){}});addEventListener('pagereveal',e=>{if(!e.viewTransition)return;let f=null;try{f=sessionStorage.getItem(k)}catch(_){}if(f===th)e.viewTransition.skipTransition()})})()</script>` : ''}
+${v2 ? `<script>/* page transition only between the light home and the night subpages: remember the theme we leave, skip when it stays the same */(()=>{const k='bb_vt',th=document.documentElement.dataset.theme||'night';addEventListener('pageswap',e=>{if(e.viewTransition)try{sessionStorage.setItem(k,th)}catch(_){}});addEventListener('pagereveal',e=>{if(!e.viewTransition)return;let f=null;try{f=sessionStorage.getItem(k)}catch(_){}if(f===th){const v=e.viewTransition;[v.ready,v.finished,v.updateCallbackDone].forEach(x=>x&&x.catch(()=>{}));v.skipTransition()}})})()</script>` : ''}
 <script src="${r}assets/js/data.js" defer></script>
-<script src="${r}assets/js/i18n.js" defer></script>
+<script src="${r}assets/js/i18n.js" defer></script>${p.content ? `\n<script src="${r}assets/js/content.js" defer></script>` : ''}
 <script src="${r}assets/js/app.js" defer></script>
 </head>
 <body data-page="${p.page}">
@@ -104,11 +127,11 @@ async function buildV2Css() {
 
 for (const v2 of [false, true]) {
   const base = root + (v2 ? 'v2/' : '');
-  await mkdir(base + 'de', { recursive: true });
-  for (const p of PAGES) {
-    await writeFile(base + p.file, shell(p, 'ro', v2));
-    await writeFile(base + 'de/' + p.file, shell(p, 'de', v2));
+  for (const lang of ['ro', 'de', 'en']) {
+    const dir = base + (lang === 'ro' ? '' : lang + '/');
+    await mkdir(dir, { recursive: true });
+    for (const p of PAGES) await writeFile(dir + p.file, shell(p, lang, v2));
   }
 }
 await buildV2Css();
-console.log(`Built ${PAGES.length} pages × 2 languages × 2 versions, and assets/css/v2.css`);
+console.log(`Built ${PAGES.length} pages × 3 languages × 2 versions, and assets/css/v2.css`);
