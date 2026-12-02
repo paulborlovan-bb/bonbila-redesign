@@ -1323,13 +1323,12 @@ function openSheet(sel, opener) {
 function closeSheet(s) { s.classList.remove('is-open'); document.body.style.overflow = ''; setTimeout(() => { s.hidden = true; }, 260); if (sheetReturn) sheetReturn.focus(); }
 
 /* ---------- generation picker (/masini/) ---------- */
-/* Cars: Marcă → Model → Generație → Produse, like the client's /masini/ stepper. A brand click opens the model step
-   (masini.html?vehicle_make=), no brand shows every brand; brand + model shows the generations. */
-function carSteps(now, make, model, type) {
+/* Cars: Marcă → Mașina → Produse. A brand click (masini.html?vehicle_make=) shows every car of that brand on one page,
+   oldest first (client's request, 2026-12-02); no brand shows every brand; brand + model still shows that model's generations. */
+function carSteps(now, make, type) {
   const st = [
     ['stBrand', make && `${logo(make)}<span class="st-t">${esc(make)}</span>`, link('masini.html', { vehicle_type: type })],
-    ['stModel', model && `<span class="st-t">${esc(model)}</span>`, make && link('masini.html', { vehicle_make: make, vehicle_type: type })],
-    ['stGen'], ['stProducts']];
+    ['stCar'], ['stProducts']];
   return `<ol class="stepper mt16" aria-label="${t('chooseCar')}">${st.map(([k, done, href], i) => i < now
     ? `<li class="done"><a href="${href}"><span class="n">${icon('check', 'ico--sm')}</span>${done}</a></li>`
     : `<li${i === now ? ' class="now" aria-current="step"' : ''}><span class="n">${i + 1}</span><span class="st-t">${t(k)}</span></li>`).join('')}</ol>`;
@@ -1340,33 +1339,50 @@ function pageBrands(type) {
   document.title = `${t('brandsTitle')} – Bonbila Auto`;
   return `<div class="wrap">
     ${carCrumbs(type, [[t('stBrand')]])}
-    ${carSteps(0, null, null, type)}
+    ${carSteps(0, null, type)}
     <div class="genhead"><div><h1>${t('brandsTitle')}</h1><p>${t('brandsLead')}</p></div></div>
     ${carFind('cf-brand', t('brandSearch'))}
     <div class="brandwall brandwall--all" data-clist>${D.brands.map(b => `<a href="${link('masini.html', { vehicle_make: b.n, vehicle_type: type })}" data-ckey="${esc(b.n.toLowerCase())}" aria-label="${esc(b.n)}">${logo(b.n)}<span aria-hidden="true">${esc(b.n)}</span></a>`).join('')}</div>
     <p class="cnone" data-cnone hidden>${t('noBrand')}</p>
   </div>`;
 }
-function pageModels(make, type) {
-  const yrs = Object.fromEntries((D.models[make] || []).map(([n, f, to]) => [String(n), [f, to >= YEAR_NOW ? null : to]]));
-  const names = [...new Set(modelsFor(make, type))].sort((x, y) => x.localeCompare(y, undefined, { numeric: true }));
-  const cnt = md => PRODUCTS.filter(p => p.type === type && fitsCar(p, { make, model: md })).length;
-  document.title = `${t('modelTitle', { make })} – Bonbila Auto`;
+/* every car of a brand: each generation we have, plus models without generation data, sorted by first year */
+function brandCars(make, type) {
+  const nz = v => String(v).toLowerCase().replace(/[^a-z0-9]/g, '');
+  const yrs = Object.fromEntries((D.models[make] || []).map(([n, fr, to]) => [nz(n), [fr, to >= YEAR_NOW ? null : to]]));
+  const out = [], seen = new Set();
+  [...modelsFor(make, type), ...Object.keys(D.gens).filter(k => k.startsWith(make + '|')).map(k => k.slice(make.length + 1))].forEach(md => {
+    if (seen.has(nz(md))) return; seen.add(nz(md));
+    const gens = D.gens[make + '|' + md];
+    if (gens) gens.forEach(g => out.push({ md, g, name: g.name.replace(/ - /g, ' '), from: g.from, to: g.to }));
+    else { const y = yrs[nz(md)]; out.push({ md, name: md, from: y ? y[0] : null, to: y ? y[1] : null }); }
+  });
+  return out.sort((x, y) => (x.from ?? 9999) - (y.from ?? 9999) || x.name.localeCompare(y.name, undefined, { numeric: true }));
+}
+const ncars = n => n === 1 ? `1 ${t('car1')}` : LANG === 'ro' && (n % 100 >= 20 || (n && n % 100 === 0)) ? `${n} de ${t('cars')}` : `${n} ${t('cars')}`;
+function pageBrandCars(make, type) {
+  const cars = brandCars(make, type);
+  const cnt = c => PRODUCTS.filter(p => p.type === type && fitsCar(p, { make, model: c.md, gen: c.g && c.g.name })).length;
+  document.title = `${t('carsTitle', { make })} – Bonbila Auto`;
   return `<div class="wrap">
     ${carCrumbs(type, [[make]])}
-    ${carSteps(1, make, null, type)}
-    <div class="genhead">${logo(make)}<div><h1>${esc(t('modelTitle', { make }))}</h1><p>${t('modelLead', { n: names.length })}</p></div></div>
-    ${carFind('cf-model', t('modelFind'))}
-    <ul class="models" data-clist>${names.map(n => { const y = yrs[n], c = cnt(n); return `<li data-ckey="${esc(n.toLowerCase())}"><a class="model" href="${link('masini.html', { vehicle_make: make, vehicle_model: n, vehicle_type: type })}">
-      <b>${esc(n)}</b>${y ? `<small>${esc(yearsLabel(y[0], y[1]))}</small>` : ''}${c ? `<span class="badge badge--ok">${nprod(c)}</span>` : ''}${icon('right', 'model__go')}</a></li>`; }).join('')}</ul>
-    <p class="cnone" data-cnone hidden>${t('modelNone')}</p>
+    ${carSteps(1, make, type)}
+    <div class="genhead">${logo(make)}<div><h1>${esc(t('carsTitle', { make }))}</h1><p>${t('carsLead', { n: ncars(cars.length) })}</p></div></div>
+    ${carFind('cf-car', t('carsFind'))}
+    <div class="gens gens--all" data-clist>${cars.map((c, i) => { const n = cnt(c);
+      const href = link('categorie.html', c.g ? { vehicle_type: type, vehicle_make: make, vehicle_model: c.md, vehicle_generation: c.g.slug } : { vehicle_type: type, vehicle_make: make, vehicle_model: c.md });
+      return `<a class="gen" href="${href}" data-ckey="${esc((c.name + ' ' + c.md).toLowerCase())}"${c.from ? ` data-from="${c.from}" data-to="${c.to || YEAR_NOW}"` : ''}>
+        ${n ? `<span class="gen__count"><span class="badge badge--ok">${nprod(n)}</span></span>` : ''}
+        <span class="gen__img${c.g ? '' : ' gen__img--none'}">${c.g ? `<img src="${img('gens/' + c.g.img)}" alt="" width="640" height="480" loading="${i < 8 ? 'eager' : 'lazy'}" decoding="async">` : logo(make)}</span>
+        <span class="gen__body"><h2>${esc(c.name)}</h2>${c.from ? `<span class="gen__years">${icon('calendar', 'ico--sm')}${esc(yearsLabel(c.from, c.to))}</span>` : ''}</span></a>`; }).join('')}</div>
+    <p class="cnone" data-cnone hidden>${t('carsNone')}</p>
     <div class="vinhelp">${icon('doc')}<p>${t('vinHelp')}</p><a class="btn btn--ghost btn--sm" href="index.html#request" style="margin-left:auto">${t('vinLink')}</a></div>
   </div>`;
 }
 function pageMasini() {
   const make = params.get('vehicle_make'), model = params.get('vehicle_model'), type = params.get('vehicle_type') || 'wipers', year = +params.get('year') || null;
   if (!make) return pageBrands(type);
-  if (!model) return pageModels(make, type);
+  if (!model) return pageBrandCars(make, type);
   document.title = `${t('genTitle', { car: make + ' ' + model })} – Bonbila Auto`;
   const gens = D.gens[make + '|' + model];
   const car = `${make} ${model}`;
@@ -1375,7 +1391,7 @@ function pageMasini() {
   const sorted = gens ? [...gens].sort((a, b) => year ? ((year >= b.from && year <= (b.to || YEAR_NOW)) - (year >= a.from && year <= (a.to || YEAR_NOW))) : 0) : [];
   return `<div class="wrap">
     ${carCrumbs(type, [[make, link('masini.html', { vehicle_make: make, vehicle_type: type })], [model]])}
-    ${carSteps(2, make, model, type)}
+    ${carSteps(1, make, type)}
     <div class="genhead">${logo(make)}<div><h1>${esc(t('genTitle', { car }))}</h1><p>${t('genLead')}</p></div></div>
     ${groups.length > 1 ? `<div class="quick" role="group" aria-label="${t('cfGen')}"><button type="button" class="chip chip--plain" data-grp="" aria-pressed="true">${t('genAll')} <span class="muted">${gens.length}</span></button>${groups.map(g => `<button type="button" class="chip chip--plain" data-grp="${esc(g)}" aria-pressed="false">${esc(g)}</button>`).join('')}</div>` : ''}
     ${gens ? `<div class="gens">${sorted.map((g, i) => { const n = cnt(g); const yr = year && year >= g.from && year <= (g.to || YEAR_NOW);
@@ -1392,7 +1408,8 @@ function bindMasini() {
   const cf = qs('[data-cfind]');
   if (cf) cf.addEventListener('input', () => {
     const q = cf.value.trim().toLowerCase(); let n = 0;
-    qsa('[data-clist] [data-ckey]').forEach(el => { const on = !q || el.dataset.ckey.includes(q); el.hidden = !on; n += on; });
+    const yr = /^(19|20)\d\d$/.test(q) ? +q : 0;
+    qsa('[data-clist] [data-ckey]').forEach(el => { const on = !q || el.dataset.ckey.includes(q) || !!(yr && el.dataset.from && yr >= +el.dataset.from && yr <= +el.dataset.to); el.hidden = !on; n += on; });
     qs('[data-cnone]').hidden = n > 0;
   });
   qsa('[data-grp]').forEach(b => b.addEventListener('click', () => {
