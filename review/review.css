@@ -163,7 +163,7 @@ button { cursor: pointer; }
   .rv-seg--lang button { padding: 0 7px; }
   .rv-mode { padding: 0 10px; }
   .rv-mode__t { display: none; }
-  .rv-frame { border-radius: 0; box-shadow: none; }
+  .rv-frame, .rv-frame[data-device] { border-radius: 0; box-shadow: none; }
   .rv-panel { top: auto; left: 0; width: auto; max-height: 78dvh; border-left: 0; border-top: 1px solid var(--rv-line); border-radius: 16px 16px 0 0; box-shadow: 0 -12px 40px rgba(0, 0, 0, .25); }
   .rv-hintbar { bottom: 14px; }
 }

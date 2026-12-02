@@ -31,6 +31,8 @@
       badKeyT: 'Link incomplet', badKey: 'Acestui link îi lipsește cheia de review. Cere linkul complet de la cine ți l-a trimis.',
       introT: 'Cum lași o notă', intro: ['Alege sus pagina, dispozitivul și limba.', 'Apasă „Comentează” (sau tasta C).', 'Dă click pe elementul la care te referi și scrie nota.'],
       introNote: 'O notă apare doar pe dispozitivul pe care a fost lăsată, așa e clar dacă e vorba de telefon sau de desktop.', gotIt: 'Am înțeles',
+      introTouch: ['Alege sus pagina.', 'Apasă butonul roz cu bulă de mesaj.', 'Atinge elementul la care te referi și scrie nota.'],
+      introPhone: 'Notele lăsate de pe telefon apar la vizualizarea pentru telefon.',
       kind: { link: 'linkul', button: 'butonul', field: 'câmpul', image: 'imaginea', heading: 'titlul', label: 'eticheta', text: 'textul', area: 'zona' },
       locale: 'ro-RO', close: 'Închide', frame: 'Prototipul',
     },
@@ -56,6 +58,8 @@
       badKeyT: 'Incomplete link', badKey: 'This review link is missing its key. Ask whoever sent it for the full link.',
       introT: 'How to leave a note', intro: ['Pick the page, device and language at the top.', 'Press “Comment” (or the C key).', 'Click the element you mean and write the note.'],
       introNote: 'A note shows only on the device it was left on, so it is clear whether it is about phone or desktop.', gotIt: 'Got it',
+      introTouch: ['Pick the page at the top.', 'Press the pink speech-bubble button.', 'Tap the element you mean and write the note.'],
+      introPhone: 'Notes left from a phone show in the phone view.',
       kind: { link: 'link', button: 'button', field: 'field', image: 'image', heading: 'heading', label: 'label', text: 'text', area: 'area' },
       locale: 'en-GB', close: 'Close', frame: 'Prototype',
     },
@@ -347,9 +351,10 @@
   function renderAll() { renderBar(); renderComposer(); renderPanel(); syncPins(); syncUrl(); }
 
   function renderIntro() {
-    if (store.get('rv_intro') === '1') { intro.replaceChildren(); return; }
+    if (store.get('rv_intro') === '1' || S.draft) { intro.replaceChildren(); return; }
+    const steps = touch ? (isMobile() ? T.introTouch : [T.intro[0], T.introTouch[1], T.introTouch[2]]) : T.intro;
     intro.replaceChildren(h('div', { class: 'rv-introcard' },
-      h('h3', { text: T.introT }), h('ol', {}, T.intro.map(t => h('li', { text: t }))), h('p', { text: T.introNote }),
+      h('h3', { text: T.introT }), h('ol', {}, steps.map(t => h('li', { text: t }))), h('p', { text: isMobile() ? T.introPhone : T.introNote }),
       h('button', { type: 'button', class: 'rv-btn rv-btn--ghost', onclick: () => { store.set('rv_intro', '1'); renderIntro(); } }, T.gotIt)));
   }
 
