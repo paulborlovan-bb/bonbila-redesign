@@ -21,7 +21,7 @@
       reply: 'Răspunde', replyPh: 'Scrie un răspuns', send: 'Trimite', resolve: 'Marchează rezolvat', reopen: 'Redeschide', del: 'Șterge',
       delQ: n => `Ștergi nota #${n}? Nu se poate anula.`, delReplyQ: 'Ștergi răspunsul? Nu se poate anula.',
       resolved: 'Rezolvat', designer: 'designer',
-      emptyPage: d => `Nicio notă pe această pagină, pe ${d}.`, emptyHow: 'Apasă „Comentează”, apoi click pe elementul la care te referi.',
+      emptyPage: d => `Nicio notă pe această pagină, pe ${d}.`, emptyHow: 'Apasă „Comentează”, apoi click pe elementul la care te referi.', emptyHowTouch: 'Apasă butonul roz, apoi atinge elementul la care te referi.',
       emptyAll: 'Încă nu există note.', elsewhere: 'Note pe această pagină pe alte dispozitive:',
       hidden: 'Elementul nu se vede acum, poate e într-un meniu închis sau în altă stare a paginii.',
       moved: 'Elementul s-a schimbat de la notă; pinul e pus aproximativ.',
@@ -48,7 +48,7 @@
       reply: 'Reply', replyPh: 'Write a reply', send: 'Send', resolve: 'Mark resolved', reopen: 'Reopen', del: 'Delete',
       delQ: n => `Delete note #${n}? This can't be undone.`, delReplyQ: "Delete this reply? This can't be undone.",
       resolved: 'Resolved', designer: 'designer',
-      emptyPage: d => `No notes on this page on ${d}.`, emptyHow: 'Press “Comment”, then click the element you mean.',
+      emptyPage: d => `No notes on this page on ${d}.`, emptyHow: 'Press “Comment”, then click the element you mean.', emptyHowTouch: 'Press the pink button, then tap the element you mean.',
       emptyAll: 'No notes yet.', elsewhere: 'Notes on this page on other devices:',
       hidden: "The element isn't visible right now, it may sit in a closed menu or another state of the page.",
       moved: 'The element changed since the note; the pin is placed roughly.',
@@ -88,7 +88,7 @@
     page: qp.get('p') || C.pages[0].p, href: '',
     mode: 'browse', scope: 'page', showResolved: false, sel: null, draft: null, saving: false,
     replying: null, replyText: {}, hidden: new Set(), approx: new Set(),
-    name: store.get('rv_name', ''), panel: mqDock.matches, pendingFocus: qp.get('n') ? +qp.get('n') : null,
+    name: store.get('rv_name', ''), panel: mqDock.matches || store.get('rv_intro') !== '1', pendingFocus: qp.get('n') ? +qp.get('n') : null,
   };
   const isMobile = () => mqMobile.matches;
   const curDevice = () => isMobile() ? 'phone' : S.device;
@@ -355,7 +355,7 @@
     const steps = touch ? (isMobile() ? T.introTouch : [T.intro[0], T.introTouch[1], T.introTouch[2]]) : T.intro;
     intro.replaceChildren(h('div', { class: 'rv-introcard' },
       h('h3', { text: T.introT }), h('ol', {}, steps.map(t => h('li', { text: t }))), h('p', { text: isMobile() ? T.introPhone : T.introNote }),
-      h('button', { type: 'button', class: 'rv-btn rv-btn--ghost', onclick: () => { store.set('rv_intro', '1'); renderIntro(); } }, T.gotIt)));
+      h('button', { type: 'button', class: 'rv-btn rv-btn--ghost', onclick: () => { store.set('rv_intro', '1'); renderIntro(); if (!mqDock.matches) setPanel(false); } }, T.gotIt)));
   }
 
   function renderComposer() {
@@ -435,7 +435,7 @@
     });
     const out = [];
     if (S.scope === 'page') {
-      if (!pageNotes.length) out.push(h('div', { class: 'rv-empty' }, h('p', { text: T.emptyPage(T.dev[curDevice()]) }), h('p', { text: T.emptyHow })));
+      if (!pageNotes.length) out.push(h('div', { class: 'rv-empty' }, h('p', { text: T.emptyPage(T.dev[curDevice()]) }), h('p', { text: touch ? T.emptyHowTouch : T.emptyHow })));
       out.push(...pageNotes.map(noteCard));
       const other = {};
       for (const n of S.notes) if (n.page === S.page && n.lang === S.lang && n.device !== curDevice() && visible(n)) other[n.device] = (other[n.device] || 0) + 1;
