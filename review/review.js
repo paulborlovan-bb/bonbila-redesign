@@ -463,7 +463,7 @@
     if (!S.panel && !isMobile()) setPanel(true);
     const sameDoc = n.page === S.page && n.lang === S.lang;
     if (n.device !== curDevice() && !isMobile()) { S.device = n.device; layout(); }
-    if (!sameDoc) { S.pendingFocus = { id }; renderAll(); go(n.lang, n.page); return; }
+    if (!sameDoc) { S.pendingFocus = { id, hop: true }; renderAll(); go(n.lang, n.page); return; }
     renderAll();
     if (isMobile()) setPanel(false);
     requestAnimationFrame(() => requestAnimationFrame(() => revealPin(n)));
@@ -574,8 +574,9 @@
     fwin.addEventListener('keydown', onKey, true);
     syncPins();
     if (S.pendingFocus && S.pendingFocus.id) {
-      const n = noteById(S.pendingFocus.id); S.pendingFocus = null;
-      if (n) setTimeout(() => revealPin(n), 350);
+      // a note link: go to the note's own page, language and device first (once), then show it
+      const pf = S.pendingFocus, n = noteById(pf.id); S.pendingFocus = null;
+      if (n) setTimeout(() => (pf.hop || (n.page === S.page && n.lang === S.lang)) ? (n.device !== curDevice() && !isMobile() ? focusNote(n.id) : revealPin(n)) : focusNote(n.id), 350);
     }
   }
   iframe.addEventListener('load', onFrameLoad);
